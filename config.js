@@ -22,15 +22,16 @@ const SITE = {
       date: 'Saturday, January 9', time: '4–8pm',
       venue: 'Broken Bow', address: '2201 Lawrence St, Denver, CO',
       start: '2027-01-09T16:00:00-07:00', end: '2027-01-09T20:00:00-07:00',
-      poster: 'img/poster-velvet.webp', posterAlt: 'Red velvet Sideways Seven poster with the horseshoe logo, listing both January shows'
+      poster: 'img/poster-broken-bow.webp', posterAlt: 'Sideways Seven at Broken Bow, Saturday, January 9, 4 to 8pm'
     },
     {
       id: 'stockyard-saloon', day: '10', dayClass: 'n10',
       date: 'Sunday, January 10', time: '3–7pm',
-      venue: 'Wide Open at the Stockyard Saloon', address: '4701 N Marion St, Bldg C, Denver, CO',
+      venue: 'Wide Open Saloon at the Stockyards', address: '4701 N Marion St, Bldg C, Denver, CO',
       note: 'Our Stock Show date',
+      tickets: 'Free live music',
       start: '2027-01-10T15:00:00-07:00', end: '2027-01-10T19:00:00-07:00',
-      poster: 'img/poster-stage.webp', posterAlt: 'Sideways Seven poster with the band on stage under the horseshoe logo, listing both January shows'
+      poster: 'img/poster-stockyards.webp', posterAlt: 'Sideways Seven at Wide Open Saloon at the Stockyards, Sunday, January 10, 3 to 7pm, free live music'
     }
   ],
 
@@ -145,7 +146,7 @@ With a Little Help From My Friends|The Beatles`,
     { q: 'What kind of music is it?', a: 'Classic rock and country, from 70s favorites to current country hits.', link: ['See the song list', '#songs'] },
     { q: 'Do you play private parties?', a: 'Yes. We played six private events in 2026. Send the date, the place and roughly how many people are coming.', link: ['Book the band', '#booking'] },
     { q: 'How much does it cost to book the band?', a: 'It depends on the event. Send an inquiry with the details and we’ll talk price with you directly.', link: ['Send an inquiry', '#booking'] },
-    { q: 'Do I need tickets for a show?', a: 'Check with the venue. Each one sets its own cover and table reservations.' },
+    { q: 'Do I need tickets for a show?', a: 'Wide Open Saloon lists its Stockyards shows as free live music. For any other show, check with the venue.' },
     { q: 'Are there really seven of you?', a: 'Eight, last we counted.', link: ['Meet the band', '#about'] }
   ],
 
