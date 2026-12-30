@@ -77,7 +77,7 @@ const SITE = {
   // Names and roles come from the band's own Facebook graphic.
   members: [
     { name: 'Joy', role: 'Vocals' }, { name: 'Scott', role: 'Vocals' }, { name: 'Liz', role: 'Vocals' }, { name: 'Bruce', role: 'Guitar' },
-    { name: 'Mark', role: 'Guitar' }, { name: 'Adios', role: 'Bass' }, { name: 'Jim', role: 'Keys' }, { name: 'Dave', role: 'Drums' }
+    { name: 'Mark', role: 'Guitar' }, { name: 'Adios', role: 'Bass' }, { name: 'Jim', role: 'Keys' }, { name: 'Dave', role: 'Drums' }, { name: 'Jay', role: 'Sound engineer' }
   ],
 
   // From the band's song list posted October 2026. One line per song: title | artist.
