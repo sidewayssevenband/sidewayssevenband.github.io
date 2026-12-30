@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sideways Seven//Shows//EN
+BEGIN:VEVENT
+UID:broken-bow-2027@sidewayssevenband.github.io
+DTSTAMP:20261230T190000Z
+DTSTART:20270109T230000Z
+DTEND:20270110T030000Z
+SUMMARY:Sideways Seven at Broken Bow
+LOCATION:2201 Lawrence St\, Denver\, CO
+DESCRIPTION:Classic rock and country. Check with the venue for cover and table reservations.
+END:VEVENT
+END:VCALENDAR

@@ -15,17 +15,18 @@ const SITE = {
 
   showsTitle: 'Two shows in one weekend',
 
+  // ics is the file for iPhone and Outlook calendars. Leave it out and only the Google button shows.
   // start and end carry Denver's winter offset (-07:00); use -06:00 in summer.
   shows: [
     {
-      id: 'broken-bow', day: '9', dayClass: 'n9',
+      id: 'broken-bow', ics: 'cal/broken-bow.ics', day: '9', dayClass: 'n9',
       date: 'Saturday, January 9', time: '4–8pm',
       venue: 'Broken Bow', address: '2201 Lawrence St, Denver, CO',
       start: '2027-01-09T16:00:00-07:00', end: '2027-01-09T20:00:00-07:00',
       poster: 'img/poster-broken-bow.webp', posterAlt: 'Sideways Seven at Broken Bow, Saturday, January 9, 4 to 8pm'
     },
     {
-      id: 'stockyard-saloon', day: '10', dayClass: 'n10',
+      id: 'stockyard-saloon', ics: 'cal/stockyard-saloon.ics', day: '10', dayClass: 'n10',
       date: 'Sunday, January 10', time: '3–7pm',
       venue: 'Wide Open Saloon at the Stockyards', address: '4701 N Marion St, Bldg C, Denver, CO',
       note: 'Our Stock Show date',

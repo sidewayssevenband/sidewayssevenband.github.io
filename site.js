@@ -59,15 +59,16 @@ $('#show-pages').innerHTML = SITE.shows.map(s => {
     <div><p style="margin-bottom:18px"><a href="#shows">All shows</a></p>
       <h1 tabindex="-1" style="font-size:clamp(38px,5vw,68px)">${esc(s.venue)}</h1>
       <dl><dt>Status</dt><dd>${status(s)}${status(s) === 'Upcoming' ? ', ' + soon(s).toLowerCase() : ''}</dd><dt>Date</dt><dd>${esc(s.date)}</dd><dt>Time</dt><dd>${esc(s.time)}</dd><dt>Where</dt><dd>${esc(s.venue)}<br>${esc(s.address)}</dd>${s.note ? `<dt>Occasion</dt><dd>${esc(s.note)}</dd>` : ''}<dt>Playing</dt><dd>Sideways Seven, classic rock and country</dd><dt>Tickets</dt><dd>${esc(s.tickets || 'Check with the venue for cover and table reservations.')}</dd></dl>
-      <div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(map(s))}">Get directions</a>${status(s) === 'Past show' ? '' : `<a class="btn line" target="_blank" rel="noopener" href="${esc(calendar(s))}">Add to Google Calendar</a>`}<button class="btn line" type="button" data-copy="${esc(s.id)}">Copy details for a friend</button></div><p role="status" class="copied" style="font-weight:700;margin-top:14px"></p>
+      <div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(map(s))}">Get directions</a>${status(s) === 'Past show' ? '' : `<a class="btn line" target="_blank" rel="noopener" href="${esc(calendar(s))}">Google Calendar</a>${s.ics ? `<a class="btn line" href="${esc(s.ics)}">iPhone or Outlook calendar</a>` : ''}`}<button class="btn line" type="button" data-copy="${esc(s.id)}">Send to a friend</button></div><p role="status" class="copied" style="font-weight:700;margin-top:14px"></p>
       ${o ? `<p style="margin-top:36px">Also that weekend: <a href="#${esc(o.id)}">${esc(o.venue)}, ${esc(o.date)}</a></p>` : ''}
     </div></div></div></section>`;
 }).join('');
 
 $$('[data-copy]').forEach(b => b.onclick = async () => {
   const s = SITE.shows.find(x => x.id === b.dataset.copy), say = $('.copied', b.closest('.show'));
-  const text = `Sideways Seven\n${s.date}, ${s.time}\n${s.venue}\n${s.address}\n${map(s)}`;
-  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied. Paste it into a text.'; }
+  const text = `Sideways Seven\n${s.date}, ${s.time}\n${s.venue}\n${s.address}`, url = location.href.split(/[?#]/)[0] + '#' + s.id;
+  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + '\n' + url); say.textContent = 'Copied. Paste it into a text.'; }
   catch { say.textContent = 'This browser blocked copying. Take a screenshot instead.'; }
 });
 
@@ -136,11 +137,12 @@ if (SITE.voteSpace) {
       while (sent.length && Date.now() - sent[0] > 10500) sent.shift();
       if (sent.length >= 26) { await wait(300); continue; }
       const c = line.shift(); sent.push(Date.now());
-      fetch(base + c.path).then(r => { if (r.status === 429 && c.tries++ < 3) { setTimeout(() => { line.push(c); run(); }, 6000); return; } if (!r.ok) throw r.status; return r.json().then(c.ok); }).catch(c.no);
+      const again = why => { if (c.tries++ < (why === 429 ? 12 : c.vote ? 6 : 3)) setTimeout(() => { line[c.vote ? 'unshift' : 'push'](c); run(); }, 4000 + Math.random() * 6000); else c.no(why); };
+      fetch(base + c.path).then(r => r.status === 429 ? again(429) : r.ok ? r.json().then(c.ok) : c.no(r.status)).catch(again);
     }
     busy = false;
   }
-  const call = (path, first) => new Promise((ok, no) => { line[first ? 'unshift' : 'push']({ path, ok, no, tries: 0 }); run(); });
+  const call = (path, first) => new Promise((ok, no) => { line[first ? 'unshift' : 'push']({ path, ok, no, tries: 0, vote: first }); run(); });
   const paint = s => { const b = s.b, v = mine.has(s.k); b.setAttribute('aria-pressed', v); b.disabled = v; b.textContent = v ? (s.n ? `Voted: ${s.n}` : 'Voted') : s.n ? `Vote: ${s.n}` : 'Vote'; b.setAttribute('aria-label', `${v ? 'You voted for' : 'Vote for'} ${s.t}${s.n ? `, ${s.n} ${s.n === 1 ? 'vote' : 'votes'}` : ''}`); };
   let counted = 0;
   const top = () => {
@@ -149,7 +151,9 @@ if (SITE.voteSpace) {
     $('#wanted-list').innerHTML = counted < songs.length ? '' : t.map(s => `<li>${esc(s.t)}<span>${s.n} ${s.n === 1 ? 'vote' : 'votes'}</span></li>`).join('');
   };
   const start = async () => {
-    const read = s => call(`info/${space}/${s.k}`).then(r => { s.n = Math.max(s.n || 0, r.value > 0 ? r.value : 0); });
+    let old = {}; try { old = JSON.parse(localStorage.getItem('s7totals') || '{}'); } catch {}
+    const fresh = old.space === space && Date.now() - old.at < 6e5;
+    const read = s => (fresh && s !== songs[0] ? Promise.resolve({ value: old.n[s.k] || 0 }) : call(`info/${space}/${s.k}`)).then(r => { s.n = Math.max(s.n || 0, r.value > 0 ? r.value : 0); });
     try { await read(songs[0]); } catch { return; }          // counter unreachable: the page stays a plain song list
     $$('#song-list li').forEach((li, i) => {
       const s = songs[i], b = s.b = document.createElement('button'); b.type = 'button'; b.className = 'voteup'; li.append(b); paint(s);
@@ -160,7 +164,7 @@ if (SITE.voteSpace) {
       };
     });
     $('#song-list').parentElement.classList.add('voting'); $('#vote-line').hidden = false; $('#wanted').hidden = false; counted = 1; top();
-    songs.slice(1).forEach(s => read(s).catch(() => {}).finally(() => { counted++; paint(s); if (counted === songs.length) top(); }));
+    songs.slice(1).forEach(s => read(s).catch(() => {}).finally(() => { counted++; paint(s); if (counted === songs.length) { top(); if (!fresh) try { localStorage.setItem('s7totals', JSON.stringify({ space, at: Date.now(), n: Object.fromEntries(songs.filter(x => x.n).map(x => [x.k, x.n])) })); } catch {} } }));
   };
   const eye = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { eye.disconnect(); start(); } }); eye.observe($('#song-list'));
 }
@@ -318,4 +322,12 @@ $('#vote').addEventListener('submit', async e => {
   try { await navigator.clipboard.writeText(text); $('#v-how').textContent = 'Copied. Paste it into the band’s group chat.'; }
   catch { $('#v-how').textContent = 'Copy this into the group chat: ' + text; }
 });
+
+// ---------- press kit ----------
+$('#songs-count').textContent = songs.length;
+$('#copy-bio').onclick = async () => {
+  const say = $('#bio-said');
+  try { await navigator.clipboard.writeText($('#bio').textContent.trim()); say.textContent = 'Copied.'; }
+  catch { getSelection().selectAllChildren($('#bio')); say.textContent = 'The bio is selected. Press and hold to copy it.'; }
+};
 }

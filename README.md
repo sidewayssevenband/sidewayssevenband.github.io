@@ -13,7 +13,7 @@ Live at https://sawyerryan88-cmyk.github.io/sideways-seven/
 With `formMode: 'email'`, a form writes the message and the visitor sends it from their own email. It never says "sent" on its own.
 GitHub Pages can't receive forms. To have them send by themselves, host the site on Netlify, turn on Forms > Enable form detection, set `formMode: 'netlify'`, upload again and send a test.
 
-After changing `config.js` or `site.js`, raise the `?v=14` number at the bottom of `index.html` so phones load the new file at once.
+After changing `config.js` or `site.js`, raise the `?v=15` number at the bottom of `index.html` so phones load the new file at once.
 
 To change the booking address, edit `email` at the top of `config.js`. The forms, contact page and footer all follow it.
 
@@ -22,3 +22,5 @@ The calendar on the Shows page draws itself from `shows` in `config.js`, so addi
 The band votes on merch samples at `#samples`. It is not in the menu. To remove it, delete the `samples` section in `index.html` and the last block of `site.js`.
 
 Song votes are counted by Abacus (abacus.jasoncameron.dev), a free public counter. It allows one vote per song per phone. A determined person could still add extra votes, so treat the totals as a guide.
+
+Press kit: the page is the `press` section of `index.html`; its files are in `press/`. For a new show, add a calendar file in `cal/` (copy an existing one and change the times, which are in UTC) or leave `ics` out.
