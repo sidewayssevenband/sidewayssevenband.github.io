@@ -1,0 +1,254 @@
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+$('#year').textContent = Math.max(2026, new Date().getFullYear());
+
+// ---------- contact details ----------
+$$('[data-mail]').forEach(a => { a.href = 'mailto:' + SITE.email; a.innerHTML = esc(SITE.email).replace('@', '<wbr>@'); });
+$$('[data-mail-row]').forEach(a => { a.href = 'mailto:' + SITE.email; });
+$$('[data-mail-text]').forEach(e => { e.innerHTML = esc(SITE.email).replace('@', '<wbr>@'); });
+if (SITE.emailAlso) { const r = $('#also-row'); r.hidden = false; r.href = 'mailto:' + SITE.emailAlso; $('span', r).innerHTML = esc(SITE.emailAlso).replace('@', '<wbr>@'); }
+if (SITE.phone) { const r = $('#phone-row'); r.hidden = false; r.href = 'tel:' + SITE.phone.replace(/[^\d+]/g, ''); $('span', r).textContent = SITE.phone; }
+
+// ---------- shows ----------
+const status = s => { const n = Date.now(); return n > Date.parse(s.end) ? 'Past show' : n >= Date.parse(s.start) ? 'On now' : 'Upcoming'; };
+const soon = s => {                       // whole days on the visitor's calendar
+  if (status(s) !== 'Upcoming') return status(s);
+  const day = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+  const n = day(s.start) - day(Date.now()); return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`;
+};
+const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
+const calendar = s => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + '&dates=' + stamp(s.start) + '/' + stamp(s.end) + '&location=' + encodeURIComponent(s.address);
+const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.venue + ', ' + s.address);
+
+const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
+$$('[data-gigs]').forEach(box => {
+  const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
+  box.innerHTML = next.map(s => `<div class="gig">
+    <div class="n ${esc(s.dayClass)}" aria-hidden="true">${esc(s.day)}</div>
+    <div style="display:grid;gap:8px"><p class="when">${esc(s.date)}, ${esc(s.time)}<span class="soon">${soon(s)}</span></p><${h} style="font-size:clamp(28px,3.2vw,42px)">${esc(s.venue)}</${h}><p>${esc(s.address)}</p>${s.note ? `<p style="font-weight:750">${esc(s.note)}</p>` : ''}</div>
+    <a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div>`).join('') || '<p style="font-size:20px">New dates are on the way. <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow us on Facebook</a> to hear first.</p>';
+});
+
+
+// One small month for every month that has an upcoming show.
+$('#months').innerHTML = [...new Set(next.map(s => s.start.slice(0, 7)))].sort().map(m => {
+  const [y, mo] = m.split('-').map(Number), lead = new Date(y, mo - 1, 1).getDay(), days = new Date(y, mo, 0).getDate();
+  const cells = Array(lead).fill('<td></td>');
+  for (let i = 1; i <= days; i++) {
+    const on = next.filter(s => s.start.slice(0, 10) === `${m}-${String(i).padStart(2, '0')}`);
+    cells.push(on.length ? `<td><a href="#${esc(on[0].id)}" aria-label="${esc(on.map(s => `${s.date}: ${s.venue}, ${s.time}`).join('; '))}">${i}</a></td>` : `<td>${i}</td>`);
+  }
+  while (cells.length % 7) cells.push('<td></td>');
+  const rows = []; while (cells.length) rows.push('<tr>' + cells.splice(0, 7).join('') + '</tr>');
+  return `<table><caption>${new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</caption><thead><tr>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}).join('');
+$('#months').hidden = !next.length;
+
+// ---------- questions ----------
+$('#faq-list').innerHTML = SITE.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.link ? ` <a href="${esc(f.link[1])}">${esc(f.link[0])}</a>` : ''}</p></details>`).join('');
+
+$('#shows-title').textContent = ended.length ? 'Upcoming shows' : SITE.showsTitle;
+$('.next').innerHTML = next.slice(0, 2).map(s => `<li><a href="#${esc(s.id)}"><b>${esc(s.date)}</b>${esc(s.venue)}, ${esc(s.time)}</a></li>`).join('');
+
+$('#show-pages').innerHTML = SITE.shows.map(s => {
+  const o = next.find(x => x !== s && Math.abs(Date.parse(x.start) - Date.parse(s.start)) < 3 * 864e5);
+  return `<section data-view="${esc(s.id)}" data-nav="shows" data-title="${esc(s.venue)}"><div class="band"><div class="wrap show">
+    <img src="${esc(s.poster)}" alt="${esc(s.posterAlt)}" loading="lazy" style="width:100%;height:auto">
+    <div><p style="margin-bottom:18px"><a href="#shows">All shows</a></p>
+      <h1 tabindex="-1" style="font-size:clamp(38px,5vw,68px)">${esc(s.venue)}</h1>
+      <dl><dt>Status</dt><dd>${status(s)}${status(s) === 'Upcoming' ? ', ' + soon(s).toLowerCase() : ''}</dd><dt>Date</dt><dd>${esc(s.date)}</dd><dt>Time</dt><dd>${esc(s.time)}</dd><dt>Where</dt><dd>${esc(s.venue)}<br>${esc(s.address)}</dd>${s.note ? `<dt>Occasion</dt><dd>${esc(s.note)}</dd>` : ''}<dt>Playing</dt><dd>Sideways Seven, classic rock and country</dd><dt>Tickets</dt><dd>Check with the venue for cover and table reservations.</dd></dl>
+      <div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(map(s))}">Get directions</a>${status(s) === 'Past show' ? '' : `<a class="btn line" target="_blank" rel="noopener" href="${esc(calendar(s))}">Add to Google Calendar</a>`}<button class="btn line" type="button" data-copy="${esc(s.id)}">Copy details for a friend</button></div><p role="status" class="copied" style="font-weight:700;margin-top:14px"></p>
+      ${o ? `<p style="margin-top:36px">Also that weekend: <a href="#${esc(o.id)}">${esc(o.venue)}, ${esc(o.date)}</a></p>` : ''}
+    </div></div></div></section>`;
+}).join('');
+
+$$('[data-copy]').forEach(b => b.onclick = async () => {
+  const s = SITE.shows.find(x => x.id === b.dataset.copy), say = $('.copied', b.closest('.show'));
+  const text = `Sideways Seven\n${s.date}, ${s.time}\n${s.venue}\n${s.address}\n${map(s)}`;
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied. Paste it into a text.'; }
+  catch { say.textContent = 'This browser blocked copying. Take a screenshot instead.'; }
+});
+
+// ---------- hear the band ----------
+const PLAY = '<path d="M5 2v20l16-10z"/>', PAUSE = '<path d="M4 2h6v20H4zM14 2h6v20h-6z"/>', icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+$$('[data-listen]').forEach(box => {
+  box.innerHTML = `<div class="wrap"><h2>Hear the band</h2><ul>${SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}">${icon(PLAY)}<b>${esc(t.title)}${t.credit ? `<small>${esc(t.credit)}</small>` : ''}</b><span>${esc(t.length)}</span></button></li>`).join('')}</ul>
+    <h3>Watch on Facebook</h3><ul class="small">${SITE.clips.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.title)}</b><span>${esc(c.length)}</span></a></li>`).join('')}</ul><p>You don’t need an account. If a login box pops up, close it to watch.</p></div>`;
+});
+if (SITE.tracks.length) {
+  const au = new Audio(), bar = $('#now'); let cur = -1; au.preload = 'none';
+  const paint = () => {
+    const on = !au.paused && !au.ended;
+    $$('[data-track]').forEach(b => { const me = on && +b.dataset.track === cur; $('svg', b).innerHTML = me ? PAUSE : PLAY; b.setAttribute("aria-pressed", me); });
+    if (cur >= 0) { $('#now-play').innerHTML = icon(on ? PAUSE : PLAY); $('#now-play').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('#now b').textContent = SITE.tracks[cur].title; }
+  };
+  const play = i => {
+    if (i === cur && !au.paused) return au.pause();
+    if (i !== cur) { cur = i; au.src = SITE.tracks[i].src; }
+    bar.hidden = false; document.body.classList.add('playing'); paint();
+    au.play().catch(e => { if (e.name !== 'AbortError') $('#now b').textContent = 'This recording didn’t load. Try again in a moment.'; });
+  };
+  $$('[data-track]').forEach(b => b.onclick = () => play(+b.dataset.track));
+  $('#now-play').onclick = () => play(cur);
+  $('#now-close').onclick = () => { au.pause(); bar.hidden = true; document.body.classList.remove('playing'); };
+  for (const e of ['play', 'pause', 'ended']) au.addEventListener(e, paint);
+  au.addEventListener('timeupdate', () => { $('#now i').style.transform = `scaleX(${au.duration ? au.currentTime / au.duration : 0})`; });
+} else $$('.hero-play').forEach(b => { b.hidden = true; });
+
+// ---------- merch ----------
+const forSale = SITE.merch.some(m => m.buyUrl);
+$('#merch-note').textContent = forSale ? 'Buy online, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. Nothing is on sale here yet, so tell us what you’d buy.';
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+  <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${m.buyUrl ? esc(m.price) : esc(m.tag || 'Sample design')}</p>
+  ${/^https:\/\//.test(m.buyUrl) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.buyUrl)}">Buy the ${esc(m.name)}</a>` : `<button class="btn line" type="button" data-want="${esc(m.id)}">I want this</button>`}</article>`).join('');
+const samples = SITE.merch.filter(m => !m.buyUrl);
+$('#want-band').hidden = !samples.length;
+$('#picks').innerHTML = samples.map(m => `<label><input type="checkbox" id="pick-${esc(m.id)}" value="${esc(m.name)}">${esc(m.name)}</label>`).join('');
+$$('[data-want]').forEach(b => b.onclick = () => { const c = $('#pick-' + b.dataset.want); if (!$('#want').hidden) { if (!c.checked) c.click(); } $('#want-band').scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); });
+
+// ---------- posters and photos ----------
+const big = $('#big');
+if (SITE.posters.length) {
+  $('#posters').innerHTML = '<h2 style="margin-top:72px">Posters</h2><div class="posters">' + SITE.posters.map((p, i) => `<button type="button" data-i="${i}" aria-label="Enlarge: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="" width="1080" height="1440" loading="lazy"></button>`).join('') + '</div>';
+}
+if (SITE.gallery.length) {
+  $('#gallery').hidden = false;
+  $('.shots').innerHTML = SITE.gallery.map((p, i) => `<button type="button" data-i="${i}"${p.wide ? ' class="wide"' : ''} aria-label="Enlarge: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="" loading="lazy"></button>`).join('');
+}
+for (const [sel, list] of [['#posters button', SITE.posters], ['.shots button', SITE.gallery]])
+  $$(sel).forEach(b => b.onclick = () => { const p = list[b.dataset.i], im = $('img', big); im.src = p.src; im.alt = p.alt; big.showModal(); });
+big.onclick = e => { if (e.target === big) big.close(); };
+
+$('#song-list').innerHTML = SITE.songs.trim().split('\n').map(l => { const [t, a = ''] = l.split('|').map(x => x.trim()); return `<li><b>${esc(t)}</b>${esc(a)}</li>`; }).join('');
+
+// ---------- lineup and past shows ----------
+$('#crew-band').hidden = !SITE.members.length;
+$('#crew').innerHTML = SITE.members.map(m => `<li><b>${esc(m.name)}</b><span>${esc(m.role)}</span></li>`).join('');
+const played = [...ended.reverse().map(s => ({ when: new Date(s.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Denver' }), venue: s.venue, town: s.address })), ...SITE.past];
+if (played.length) $('#recent').innerHTML = `<h2 style="margin-top:72px">${esc(ended.length ? 'Where we’ve played' : SITE.pastTitle)}</h2><ul class="past">${played.map(p => `<li><span class="on-day">${esc(p.when)}</span><span><b>${esc(p.venue)}</b>${esc(p.town)}</span></li>`).join('')}</ul><p style="margin-top:24px">${esc(SITE.pastNote)}</p>`;
+
+// ---------- event details for Google ----------
+const ld = document.createElement('script'); ld.type = 'application/ld+json';
+ld.textContent = JSON.stringify(SITE.shows.map(s => ({ '@context': 'https://schema.org', '@type': 'MusicEvent', name: 'Sideways Seven at ' + s.venue, startDate: s.start, endDate: s.end, eventStatus: 'https://schema.org/EventScheduled', image: new URL(s.poster, document.baseURI).href, performer: { '@type': 'MusicGroup', name: 'Sideways Seven', sameAs: 'https://www.facebook.com/SidewaysSevenBand' }, location: { '@type': 'Place', name: s.venue, address: s.address } }))).replace(/</g, '\\u003c');
+document.head.append(ld);
+
+// ---------- pages (each has its own link, such as #booking) ----------
+const views = $$('[data-view]'), nav = $('#nav'), menu = $('#menu');
+const closeMenu = () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = 'Menu'; };
+const homeTitle = document.title, spots = {}; let at = null, tapped = false;
+history.scrollRestoration = 'manual';
+addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) tapped = true; }, true);
+addEventListener('scroll', () => { if (at) spots[at] = scrollY; }, { passive: true });
+function show(first) {
+  const id = location.hash.slice(1);
+  if (id === 'main') { $('#main').focus(); return; }
+  const v = views.find(x => x.dataset.view === id) || views[0];
+  views.forEach(x => x.classList.toggle('on', x === v));
+  document.title = v === views[0] ? homeTitle : v.dataset.title + ' | Sideways Seven';
+  const cur = v.dataset.nav || v.dataset.view;
+  $$('a', nav).forEach(a => a.getAttribute('href') === '#' + cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  closeMenu();
+  const back = !first && !tapped; tapped = false; at = null;
+  if (!first) { scrollTo(0, back && spots[v.dataset.view] || 0); const h = $('h1[tabindex]', v); h && h.focus({ preventScroll: true }); }
+  at = v.dataset.view;
+}
+addEventListener('hashchange', () => show());
+menu.onclick = () => { const o = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', o); menu.textContent = o ? 'Close' : 'Menu'; };
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menu.focus(); } });
+show(true);
+
+// ---------- "What are you planning?" fills in the event type ----------
+$('#kinds').innerHTML = $$('#type option').filter(o => o.value).map(o => `<li><a href="#booking">${esc(o.value)}</a></li>`).join('');
+$$('#kinds a').forEach(a => a.onclick = () => { const t = $('#type'); t.value = a.textContent; for (const x of ['input', 'change']) t.dispatchEvent(new Event(x, { bubbles: true })); });
+
+// ---------- booking form ----------
+const form = $('#book'), out = $('#outcome'), btn = $('#submit');
+const sends = SITE.formMode === 'netlify';
+if (!sends) $$('[data-how]').forEach(p => { p.textContent = 'Next, your email opens with the message written. Press send there and it’s on its way.'; });
+btn.textContent = sends ? 'Send inquiry' : 'Prepare my inquiry';
+const d = new Date(), today = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+$('#date').min = today;
+
+const rules = {
+  name: v => v ? '' : 'Enter your name.',
+  email: v => !v ? 'Enter your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check the email. It should look like name@example.com.',
+  phone: v => !v ? 'Enter a phone number.' : v.replace(/\D/g, '').length >= 10 ? '' : 'Enter all 10 digits, with area code.',
+  type: v => v ? '' : 'Choose the type of event.',
+  date: v => !v ? 'Pick a date. A best guess is fine.' : v < today ? 'Pick a date that hasn’t passed.' : '',
+  place: v => v ? '' : 'Enter a venue, address or town.',
+  crowd: v => !v || +v >= 1 ? '' : 'Enter a number of people, or leave it blank.'
+};
+const check = id => {
+  const e = $('#' + id), bad = e.validity.badInput, m = bad ? (id === 'date' ? 'Enter the full date.' : 'Enter a number.') : rules[id](e.value.trim());
+  $('#e-' + id).textContent = m; m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'); return !m;
+};
+Object.keys(rules).forEach(id => {
+  const e = $('#' + id);
+  e.addEventListener('blur', () => { if (e.value) check(id); });
+  e.addEventListener('input', () => { if (e.hasAttribute('aria-invalid')) check(id); });
+});
+
+const labels = { name: 'Name', email: 'Email', phone: 'Phone', type: 'Event', date: 'Preferred date', act: 'Artist', place: 'Location', crowd: 'Expected attendance', budget: 'Estimated budget', notes: 'Notes' };
+const niceDate = v => new Date(v + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const message = () => Object.entries(labels).map(([id, l]) => { const v = $('#' + id).value.trim(); return v && `${l}: ${id === 'date' ? niceDate(v) : v}`; }).filter(Boolean).join('\n');
+
+function reveal(f, box, html) { f.hidden = true; box.innerHTML = html; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); }
+
+// Nothing has been sent at this point, and the page says so.
+function byEmail(f, box, subject, text, note) {
+  reveal(f, box, `<h2>One step left: send it</h2><p>${esc(note)} Email it to <b style="overflow-wrap:anywhere">${esc(SITE.email)}</b>${SITE.emailAlso ? ` with a copy to <b style="overflow-wrap:anywhere">${esc(SITE.emailAlso)}</b>` : ''}.</p>
+    <div class="row"><a class="btn" data-a="mail">Open in my email</a><button class="btn line" type="button" data-a="copy">Copy the message</button><button class="btn line" type="button" data-a="edit">Edit</button></div>
+    <p role="status" style="font-weight:700" data-a="said" hidden></p><pre></pre>`);
+  const at = n => $(`[data-a=${n}]`, box);
+  $('pre', box).textContent = subject + '\n\n' + text;
+  at('mail').href = `mailto:${SITE.email}?${SITE.emailAlso ? `cc=${SITE.emailAlso}&` : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+  at('edit').onclick = () => { box.hidden = true; f.hidden = false; $('input:not([type=hidden]):not([tabindex])', f).focus(); };
+  at('copy').onclick = async () => {
+    const c = at('said'); c.hidden = false;
+    try { await navigator.clipboard.writeText(`To: ${SITE.email}\n${SITE.emailAlso ? `Cc: ${SITE.emailAlso}\n` : ''}Subject: ${subject}\n\n${text}`); c.textContent = 'Copied. Paste it into an email.'; }
+    catch { getSelection().selectAllChildren($('pre', box)); c.textContent = 'The message is selected. Press and hold, or press Ctrl or Command C, to copy it.'; }
+  };
+}
+
+// One path for both forms: send through Netlify when that is on, otherwise hand over an email.
+async function deliver({ f, box, b, label, subject, text, done }) {
+  if (!sends) return byEmail(f, box, subject, text, 'Your message is written but not sent yet.');
+  b.disabled = true; b.textContent = 'Sending…';
+  try {
+    const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
+    if (!r.ok) throw new Error(r.status);
+    reveal(f, box, done); f.reset();
+  } catch { byEmail(f, box, subject, text, 'The form couldn’t send this, so here it is, ready to go.'); }
+  b.disabled = false; b.textContent = label;
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const bad = Object.keys(rules).filter(id => !check(id));
+  if (bad.length) { $('#' + bad[0]).focus(); return; }
+  const when = niceDate($('#date').value);
+  deliver({ f: form, box: out, b: btn, label: 'Send inquiry', subject: `Booking inquiry: ${$('#type').value}, ${when}`, text: message(),
+    done: `<h2>Inquiry sent</h2><p>Thanks, ${esc($('#name').value.trim())}. We have your request for ${esc(when)} and will reply to ${esc($('#email').value.trim())}.</p><div class="row"><a class="btn" href="#shows">See the shows</a></div>` });
+});
+
+// ---------- merch interest form ----------
+const want = $('#want'), mb = $('#m-submit'), mLabel = sends ? 'Send my picks' : 'Prepare my picks'; mb.textContent = mLabel;
+const mRules = {
+  'm-items': () => $$('#picks input:checked').length ? '' : 'Pick at least one piece.',
+  'm-name': () => rules.name($('#m-name').value.trim()),
+  'm-email': () => rules.email($('#m-email').value.trim())
+};
+const mCheck = id => { const m = mRules[id](), e = $('#' + id); $('#e-' + id).textContent = m; m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'); return !m; };
+want.addEventListener('input', () => Object.keys(mRules).forEach(id => { if ($('#e-' + id).textContent) mCheck(id); }));
+want.addEventListener('submit', e => {
+  e.preventDefault();
+  const bad = Object.keys(mRules).filter(id => !mCheck(id));
+  if (bad.length) { (bad[0] === 'm-items' ? $('#picks input') : $('#' + bad[0])).focus(); return; }
+  const items = $$('#picks input:checked').map(c => c.value).join(', '), size = $('#m-size').value; $('#m-items').value = items;
+  deliver({ f: want, box: $('#m-outcome'), b: mb, label: mLabel, subject: 'Merch request: ' + items,
+    text: `I'd buy: ${items}${size ? '\nShirt size: ' + size : ''}\nName: ${$('#m-name').value.trim()}\nEmail: ${$('#m-email').value.trim()}`,
+    done: '<h2>Picks sent</h2><p>Thanks. This isn’t an order and you haven’t been charged.</p>' });
+});
+}
