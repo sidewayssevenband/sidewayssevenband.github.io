@@ -121,7 +121,54 @@ for (const [sel, list] of [['#posters button', SITE.posters], ['.shots button', 
   $$(sel).forEach(b => b.onclick = () => { const p = list[b.dataset.i], im = $('img', big); im.src = p.src; im.alt = p.alt; big.showModal(); });
 big.onclick = e => { if (e.target === big) big.close(); };
 
-$('#song-list').innerHTML = SITE.songs.trim().split('\n').map(l => { const [t, a = ''] = l.split('|').map(x => x.trim()); return `<li><b>${esc(t)}</b>${esc(a)}</li>`; }).join('');
+const songs = SITE.songs.trim().split('\n').map(l => { const [t, a = ''] = l.split('|').map(x => x.trim()); return { t, a, k: t.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 60).padEnd(3, '-') }; });
+$('#song-list').innerHTML = songs.map(s => `<li><b>${esc(s.t)}</b>${esc(s.a)}</li>`).join('');
+
+// ---------- song votes: anonymous totals kept by Abacus, a free counter (30 calls per 10 seconds, so calls queue) ----------
+if (SITE.voteSpace) {
+  const base = 'https://abacus.jasoncameron.dev/', space = SITE.voteSpace + (location.search === '?votetest' ? '.test' : ''), line = [], sent = []; let busy = false;
+  const mine = (() => { try { return new Set(JSON.parse(localStorage.getItem('s7votes') || '[]')); } catch { return new Set(); } })();
+  const keep = () => { try { localStorage.setItem('s7votes', JSON.stringify([...mine])); } catch {} };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function run() {
+    if (busy) return; busy = true;
+    while (line.length) {
+      while (sent.length && Date.now() - sent[0] > 10500) sent.shift();
+      if (sent.length >= 26) { await wait(300); continue; }
+      const c = line.shift(); sent.push(Date.now());
+      fetch(base + c.path).then(r => { if (r.status === 429 && c.tries++ < 3) { setTimeout(() => { line.push(c); run(); }, 6000); return; } if (!r.ok) throw r.status; return r.json().then(c.ok); }).catch(c.no);
+    }
+    busy = false;
+  }
+  const call = (path, first) => new Promise((ok, no) => { line[first ? 'unshift' : 'push']({ path, ok, no, tries: 0 }); run(); });
+  const paint = s => { const b = s.b, v = mine.has(s.k); b.setAttribute('aria-pressed', v); b.disabled = v; b.textContent = v ? (s.n ? `Voted: ${s.n}` : 'Voted') : s.n ? `Vote: ${s.n}` : 'Vote'; b.setAttribute('aria-label', `${v ? 'You voted for' : 'Vote for'} ${s.t}${s.n ? `, ${s.n} ${s.n === 1 ? 'vote' : 'votes'}` : ''}`); };
+  let counted = 0;
+  const top = () => {
+    const t = songs.filter(s => s.n).sort((x, y) => y.n - x.n || x.t.localeCompare(y.t)).slice(0, 7);
+    $('#wanted-note').textContent = counted < songs.length ? 'Counting the votes…' : t.length ? '' : 'No votes yet. Be the first.';
+    $('#wanted-list').innerHTML = counted < songs.length ? '' : t.map(s => `<li>${esc(s.t)}<span>${s.n} ${s.n === 1 ? 'vote' : 'votes'}</span></li>`).join('');
+  };
+  const start = async () => {
+    const read = s => call(`info/${space}/${s.k}`).then(r => { s.n = Math.max(s.n || 0, r.value > 0 ? r.value : 0); });
+    try { await read(songs[0]); } catch { return; }          // counter unreachable: the page stays a plain song list
+    $$('#song-list li').forEach((li, i) => {
+      const s = songs[i], b = s.b = document.createElement('button'); b.type = 'button'; b.className = 'voteup'; li.append(b); paint(s);
+      b.onclick = async () => {
+        if (mine.has(s.k)) return; mine.add(s.k); s.n = (s.n || 0) + 1; paint(s); if (counted >= songs.length) top();
+        try { s.n = (await call(`hit/${space}/${s.k}`, true)).value; keep(); paint(s); top(); }
+        catch { mine.delete(s.k); s.n--; paint(s); b.textContent = 'Try again'; }
+      };
+    });
+    $('#song-list').parentElement.classList.add('voting'); $('#vote-line').hidden = false; $('#wanted').hidden = false; counted = 1; top();
+    songs.slice(1).forEach(s => read(s).catch(() => {}).finally(() => { counted++; paint(s); if (counted === songs.length) top(); }));
+  };
+  const eye = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { eye.disconnect(); start(); } }); eye.observe($('#song-list'));
+}
+$('#suggest').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('#g-song').value.trim(); $('#e-g-song').textContent = v ? '' : 'Type a song first.';
+  if (!v) { $('#g-song').focus(); return; }
+  location.href = `mailto:${SITE.email}?subject=${encodeURIComponent('Song suggestion: ' + v)}&body=${encodeURIComponent('I’d like to hear you play: ' + v)}`;
+});
 
 // ---------- lineup and past shows ----------
 $('#crew-band').hidden = !SITE.members.length;
@@ -250,5 +297,25 @@ want.addEventListener('submit', e => {
   deliver({ f: want, box: $('#m-outcome'), b: mb, label: mLabel, subject: 'Merch request: ' + items,
     text: `I'd buy: ${items}${size ? '\nShirt size: ' + size : ''}\nName: ${$('#m-name').value.trim()}\nEmail: ${$('#m-email').value.trim()}`,
     done: '<h2>Picks sent</h2><p>Thanks. This isn’t an order and you haven’t been charged.</p>' });
+});
+
+// ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+const vp = () => $$('#v-picks input:checked');
+$('#v-picks').addEventListener('change', () => {
+  const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });
+  $('#v-count').textContent = n === 0 ? 'Pick up to three.' : n === 3 ? 'That’s your three. Untick one to swap.' : `${n} picked, ${3 - n} to go.`; $('#v-err').textContent = '';
+});
+if (!navigator.share) { $('#vote .btn').textContent = 'Copy my picks'; $('#v-how').textContent = 'Then paste them into the band’s group chat.'; }
+$('#vote').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = $('#v-name').value.trim(), size = $('#v-size').value, err = $('#v-err');
+  if (!vp().length) { err.textContent = 'Pick at least one piece.'; $('#v-picks input').focus(); return; }
+  if (!n) { err.textContent = 'Enter your name so we know whose picks these are.'; $('#v-name').focus(); return; }
+  err.textContent = '';
+  const text = `Sideways Seven sample picks from ${n}: ${vp().map(c => c.value).join(', ')}.${size ? ` Shirt size ${size}.` : ''}`;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); $('#v-how').textContent = 'Copied. Paste it into the band’s group chat.'; }
+  catch { $('#v-how').textContent = 'Copy this into the group chat: ' + text; }
 });
 }

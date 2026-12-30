@@ -80,6 +80,8 @@ const SITE = {
   ],
 
   // From the band's song list posted October 2026. One line per song: title | artist.
+  // Anonymous song votes on the Songs page. Change this name to start every count again from zero, or set it to '' to switch voting off.
+  voteSpace: 'sidewayssevenband.github.io',
   songs: `Ain’t Goin’ Down|Garth Brooks
 Alabama|Cross Canadian Ragweed
 Angels & Mercy|The Doobie Brothers
@@ -147,7 +149,6 @@ With a Little Help From My Friends|The Beatles`,
     { q: 'Do you play private parties?', a: 'Yes. We played six private events in 2026. Send the date, the place and roughly how many people are coming.', link: ['Book the band', '#booking'] },
     { q: 'How much does it cost to book the band?', a: 'It depends on the event. Send an inquiry with the details and we’ll talk price with you directly.', link: ['Send an inquiry', '#booking'] },
     { q: 'Do I need tickets for a show?', a: 'Wide Open Saloon lists its Stockyards shows as free live music. For any other show, check with the venue.' },
-    { q: 'Are there really seven of you?', a: 'Eight, last we counted.', link: ['Meet the band', '#about'] }
   ],
 
   pastTitle: 'Where we played in 2026',
