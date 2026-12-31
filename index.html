@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://sidewayssevenband.github.io/img/share.jpg">
 <meta property="og:image:alt" content="Sideways Seven, classic rock and country band">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F2AE1C">
+<meta name="theme-color" content="#0B0A0A">
 <link rel="apple-touch-icon" href="img/touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://sidewayssevenband.github.io/">
@@ -22,7 +22,7 @@
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 /* Poster palette. One fixed scheme: the brand colors are the design. */
-:root{--gold:#F2AE1C;--ink:#1C0F0D;--red:#C8161D;--velvet:#7E0C14;--chalk:#FFF6E3;--pad:clamp(16px,4vw,56px)}
+:root{--gold:#F2AE1C;--ink:#0B0A0A;--red:#C8161D;--velvet:#7E0C14;--chalk:#FFF6E3;--pad:clamp(16px,4vw,56px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
 body{margin:0;color-scheme:light;background:var(--gold);color:var(--ink);font:500 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -38,6 +38,7 @@ h1[tabindex]:focus{outline:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);background:var(--ink);color:var(--chalk);font:750 17px/1 Archivo,Arial,sans-serif;font-stretch:92%;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--red);border-color:var(--red)}
 .btn.line{background:none;color:inherit;border-color:currentColor}.btn.line:hover{background:var(--ink);color:var(--chalk);border-color:var(--ink)}
+.dark-bar .btn,.hero .btn{background:var(--gold);border-color:var(--gold);color:var(--ink)}.dark-bar .btn:hover,.hero .btn:hover{background:var(--chalk);border-color:var(--chalk)}.dark-bar .btn.line,.hero .btn.line{background:none;border-color:var(--chalk);color:var(--chalk)}.dark-bar .btn.line:hover,.hero .btn.line:hover{background:var(--chalk);color:var(--ink)}
 .dark .btn{background:var(--gold);border-color:var(--gold);color:var(--ink)}.dark .btn:hover{background:var(--chalk);border-color:var(--chalk)}
 .dark .btn.line{background:none;border-color:var(--chalk);color:var(--chalk)}.dark .btn.line:hover{background:var(--chalk);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
@@ -55,24 +56,24 @@ h1[tabindex]:focus{outline:0}
 <noscript><p style="padding:16px;background:#1C0F0D;color:#FFF6E3;max-width:none">Turn on JavaScript to see shows and songs, or email <a href="mailto:booksidewaysseven@gmail.com">booksidewaysseven@gmail.com</a>.</p></noscript>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:var(--gold);padding:8px var(--pad)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--chalk);padding:8px var(--pad)}
 header .wrap{display:flex;align-items:center;gap:28px}
-header img{height:56px;width:56px}
+header img{height:64px;width:64px}
 nav{display:flex;gap:clamp(16px,2vw,26px);margin-left:auto;align-items:center}
 nav a{font-weight:700;text-decoration:none;padding:12px 0;border-bottom:3px solid transparent}
-nav a:not(.btn):hover,nav a[aria-current]:not(.btn){border-color:var(--red)}
+nav a:not(.btn):hover,nav a[aria-current]:not(.btn){border-color:var(--gold)}
 #menu,.quick{display:none!important}
 @media(max-width:820px){
  header .wrap{gap:10px}#menu,.quick{display:inline-flex!important;padding:0 18px}.quick{margin-left:auto}
- nav{display:none;position:absolute;inset:100% 0 auto;background:var(--gold);flex-direction:column;align-items:stretch;gap:0;padding:4px var(--pad) 24px;border-bottom:3px solid var(--ink)}
+ nav{display:none;position:absolute;inset:100% 0 auto;background:var(--ink);flex-direction:column;align-items:stretch;gap:0;padding:4px var(--pad) 24px;border-bottom:3px solid var(--gold)}
  nav.open{display:flex}
- nav a:not(.btn){font-size:28px;font-weight:850;font-stretch:88%;border:0;border-bottom:2px solid var(--ink)!important;padding:14px 0}
- nav a[aria-current]:not(.btn){color:#A30F16}
+ nav a:not(.btn){font-size:28px;font-weight:850;font-stretch:88%;border:0;border-bottom:2px solid #4a4541!important;padding:14px 0}
+ nav a[aria-current]:not(.btn){color:var(--gold)}
  nav .btn{margin-top:18px;min-height:54px}
 }
 </style>
-<header><div class="wrap">
-  <a href="#home" aria-label="Sideways Seven, home"><img src="img/merch-full-color.svg" alt="" width="56" height="56"></a>
+<header class="dark-bar"><div class="wrap">
+  <a href="#home" aria-label="Sideways Seven, home"><img src="img/merch-on-dark.svg" alt="" width="64" height="64"></a>
   <a class="btn quick" href="#booking">Book</a>
   <button class="btn line" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Main"><a href="#shows">Shows</a><a href="#songs">Songs</a><a href="#merch">Merch</a><a href="#about">The band</a><a href="#contact">Contact</a><a class="btn" href="#booking">Book the band</a></nav>
@@ -82,7 +83,7 @@ nav a:not(.btn):hover,nav a[aria-current]:not(.btn){border-color:var(--red)}
 
 <section class="on" data-view="home" data-title="Sideways Seven">
 <style>
-.hero{padding:clamp(10px,1.6vw,20px) var(--pad) 0;overflow:clip}
+.hero{background:var(--ink);color:var(--chalk);padding:clamp(10px,1.6vw,20px) var(--pad) 0;overflow:clip}
 .seven{container-type:inline-size;display:grid}
 .seven>*{grid-area:1/1}.seven picture img{width:100%;height:auto}
 .elbow{padding-top:calc(100cqw*.224);width:79cqw;display:flex;flex-direction:column}
@@ -95,7 +96,7 @@ nav a:not(.btn):hover,nav a[aria-current]:not(.btn){border-color:var(--red)}
  .elbow .row{flex-direction:column;align-items:flex-start;margin-top:22px}
  .elbow .who{display:none}
 }
-.next{display:none;list-style:none;margin:auto 0 0;padding:0}.next a{display:block;padding:10px 0;border-top:2px solid var(--ink);text-decoration:none;font-size:16px;line-height:1.3}.next b{display:block;font-weight:800}
+.next{display:none;list-style:none;margin:auto 0 0;padding:0}.next a{display:block;padding:10px 0;border-top:2px solid var(--gold);text-decoration:none;font-size:16px;line-height:1.3}.next b{display:block;font-weight:800}
 @media(max-width:600px){.next{display:block;width:88%}}@media(max-width:350px){.next{display:none}}
 .hero-photo{display:none}
 @media(max-width:600px){.hero-photo{display:block;margin:18px calc(var(--pad)*-1) 0;width:calc(100% + var(--pad)*2);max-width:none}}
@@ -430,13 +431,13 @@ footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;pa
 @media(max-width:820px){footer .wrap{grid-template-columns:auto minmax(0,1fr)}footer .say{grid-column:1/-1}}
 </style>
 <footer><div class="wrap">
-  <a href="#home" aria-label="Sideways Seven, home"><img src="img/merch-on-dark.svg" width="128" height="131" alt="" loading="lazy"></a>
+  <a href="#home" aria-label="Sideways Seven, home"><img src="img/merch-on-dark.svg" width="140" height="140" alt="" loading="lazy"></a>
   <p class="say" style="font-size:clamp(32px,4.4vw,56px);font-weight:850;font-stretch:88%;line-height:1.02;letter-spacing:-.012em;max-width:9.5em;color:var(--gold)">Come get a little Sideways with us</p>
   <ul><li><a href="#shows">Shows</a></li><li><a href="#songs">Songs</a></li><li><a href="#merch">Merch</a></li><li><a href="#about">The band</a></li><li><a href="#booking">Book the band</a></li><li><a href="#press">Press kit</a></li><li><a href="#contact">Contact</a></li></ul>
   <ul><li><a href="mailto:" data-mail></a></li><li><a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Facebook</a></li></ul>
 </div><p class="wrap" style="display:block;margin-top:44px;font-size:15px">© <span id="year">2026</span> Sideways Seven</p></footer>
 
-<script src="config.js?v=17"></script>
-<script src="site.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="site.js?v=18"></script>
 </body>
 </html>
