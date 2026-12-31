@@ -18,7 +18,7 @@ GitHub Pages can't receive forms. To have them send by themselves, make a free f
 Ads point to `/party/`, `/venues/`, `/stockyards/`, `/merch/` and `/songs/`. `land.css` and `land.js` run the first three. Add `?utm_source=...&utm_campaign=...` to an ad link and that label is added to the inquiry.
 `ga4` and `metaPixel` in `config.js` are empty, so no trackers load. Fill them in and they start; the privacy page updates itself.
 
-After changing `config.js` or `site.js`, raise the `?v=20` number at the bottom of `index.html` so phones load the new file at once.
+After changing `config.js` or `site.js`, raise the `?v=21` number at the bottom of `index.html` so phones load the new file at once.
 
 To change the booking address, edit `email` at the top of `config.js`. The forms, contact page and footer all follow it.
 
