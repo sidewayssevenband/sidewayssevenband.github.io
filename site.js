@@ -216,7 +216,7 @@ $$('#kinds a').forEach(a => a.onclick = () => { const t = $('#type'); t.value = 
 
 // ---------- booking form ----------
 const form = $('#book'), out = $('#outcome'), btn = $('#submit');
-const sends = SITE.formMode === 'netlify';
+const direct = /^https:\/\/formspree\.io\/f\/\w+$/.test(SITE.formEndpoint || ''), sends = direct || SITE.formMode === 'netlify';
 if (!sends) $$('[data-how]').forEach(p => { p.textContent = 'Next, your email opens with the message written. Press send there and it’s on its way.'; });
 btn.textContent = sends ? 'Send inquiry' : 'Prepare my inquiry';
 const d = new Date(), today = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -243,7 +243,7 @@ Object.keys(rules).forEach(id => {
 
 const labels = { name: 'Name', email: 'Email', phone: 'Phone', type: 'Event', date: 'Preferred date', act: 'Artist', place: 'Location', crowd: 'Expected attendance', budget: 'Estimated budget', notes: 'Notes' };
 const niceDate = v => new Date(v + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-const message = () => Object.entries(labels).map(([id, l]) => { const v = $('#' + id).value.trim(); return v && `${l}: ${id === 'date' ? niceDate(v) : v}`; }).filter(Boolean).join('\n');
+const message = () => Object.entries(labels).map(([id, l]) => { const v = $('#' + id).value.trim(); return v && `${l}: ${id === 'date' ? niceDate(v) : v}`; }).concat(S7.from && 'Came from: ' + S7.from).filter(Boolean).join('\n');
 
 function reveal(f, box, html) { f.hidden = true; box.innerHTML = html; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); }
 
@@ -268,9 +268,9 @@ async function deliver({ f, box, b, label, subject, text, done }) {
   if (!sends) return byEmail(f, box, subject, text, 'Your message is written but not sent yet.');
   b.disabled = true; b.textContent = 'Sending…';
   try {
-    const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
+    const r = direct ? await fetch(SITE.formEndpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('input[type=email]', f).value.trim(), _subject: subject, message: text, _gotcha: ($('[tabindex="-1"]', f) || {}).value || '' }) }) : await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
     if (!r.ok) throw new Error(r.status);
-    reveal(f, box, done); f.reset();
+    reveal(f, box, done); f.reset(); S7.track(f === form ? 'generate_lead' : 'merch_pick');
   } catch { byEmail(f, box, subject, text, 'The form couldn’t send this, so here it is, ready to go.'); }
   b.disabled = false; b.textContent = label;
 }

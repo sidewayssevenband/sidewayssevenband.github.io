@@ -13,6 +13,14 @@ const SITE = {
   //             detection is enabled and a test inquiry has arrived (see README.md).
   formMode: 'email',
 
+  // Makes every form send by itself. Create a free form at formspree.io with the booking email,
+  // then paste its address here, such as 'https://formspree.io/f/abcdwxyz'. Send a test before running ads.
+  formEndpoint: '',
+
+  // Measurement. Both stay off while empty. ga4 looks like 'G-XXXXXXXXXX', metaPixel is a long number.
+  ga4: '',
+  metaPixel: '',
+
   showsTitle: 'Two shows in one weekend',
 
   // ics is the file for iPhone and Outlook calendars. Leave it out and only the Google button shows.

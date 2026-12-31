@@ -2,7 +2,7 @@
 
 Plain HTML, CSS and JavaScript. No build step, no packages, nothing to pay for.
 
-Live at https://sawyerryan88-cmyk.github.io/sideways-seven/
+Live at https://sidewayssevenband.com
 
 - `config.js`: email, phone, shows, past shows, band members, merch, photos and form mode. Most edits happen here.
 - `index.html`: pages and styles. `site.js`: how the pages work.
@@ -11,9 +11,14 @@ Live at https://sawyerryan88-cmyk.github.io/sideways-seven/
 ## Forms
 
 With `formMode: 'email'`, a form writes the message and the visitor sends it from their own email. It never says "sent" on its own.
-GitHub Pages can't receive forms. To have them send by themselves, host the site on Netlify, turn on Forms > Enable form detection, set `formMode: 'netlify'`, upload again and send a test.
+GitHub Pages can't receive forms. To have them send by themselves, make a free form at formspree.io with the booking email and paste its address into `formEndpoint` in `config.js`. Send a test. If sending ever fails, the visitor still gets the written message to email.
 
-After changing `config.js` or `site.js`, raise the `?v=19` number at the bottom of `index.html` so phones load the new file at once.
+## Ads and measurement
+
+Ads point to `/party/`, `/venues/`, `/stockyards/`, `/merch/` and `/songs/`. `land.css` and `land.js` run the first three. Add `?utm_source=...&utm_campaign=...` to an ad link and that label is added to the inquiry.
+`ga4` and `metaPixel` in `config.js` are empty, so no trackers load. Fill them in and they start; the privacy page updates itself.
+
+After changing `config.js` or `site.js`, raise the `?v=20` number at the bottom of `index.html` so phones load the new file at once.
 
 To change the booking address, edit `email` at the top of `config.js`. The forms, contact page and footer all follow it.
 
