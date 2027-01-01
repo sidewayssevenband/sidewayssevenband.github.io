@@ -189,6 +189,7 @@ With a Little Help From My Friends|The Beatles`,
   // Photos on the band page. wide: true makes one take half the row on a computer and a full row on a phone.
   gallery: [
     { src: 'img/live-night.webp', alt: 'The band playing under string lights on a wooden stage, with the moon behind the clouds', wide: true },
+    { src: 'img/live-curtain.webp', alt: 'All eight of the band arm in arm in front of a red velvet curtain', wide: true },
     { src: 'img/live-pergola.webp', alt: 'The whole band playing outdoors on a wooden stage with pine trees behind', wide: true },
     { src: 'img/live-crowd.webp?v=2', alt: 'A full dance floor in front of the band at Wide Open Saloon', wide: true },
     { src: 'img/live-patio.webp', alt: 'The band smiling for a photo on a covered patio stage', wide: true },
@@ -198,7 +199,6 @@ With a Little Help From My Friends|The Beatles`,
     { src: 'img/live-selfie3.webp', alt: 'Two singers and a guitarist pulling faces for a selfie on stage' },
     { src: 'img/live-selfie2.webp', alt: 'The bass player in a big hat and a singer in a stars and stripes top' },
     { src: 'img/live-guitar.webp', alt: 'A guitarist with a blue electric in front of the band banner' },
-    { src: 'img/live-tele.webp', alt: 'A guitarist in a red checked shirt with a sunburst electric' },
-    { src: 'img/band-stage.webp', alt: 'The band arm in arm in front of a red velvet curtain' }
+    { src: 'img/live-tele.webp', alt: 'A guitarist in a red checked shirt with a sunburst electric' }
   ]
 };
