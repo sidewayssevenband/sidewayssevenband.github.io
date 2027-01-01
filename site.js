@@ -23,28 +23,33 @@ const calendar = s => 'https://calendar.google.com/calendar/render?action=TEMPLA
 const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.venue + ', ' + s.address);
 
 const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
+const later = SITE.later.filter(s => Date.now() < Date.parse(s.date + 'T23:59:00-07:00'));
+const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${a}/${b}`; };
+const laterList = !later.length ? '' : `<div class="later"><h3>Later in 2027</h3><ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span><a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a></li>`).join('')}</ul><p>Times are on the way.</p></div>`;
 $$('[data-gigs]').forEach(box => {
   const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
   box.innerHTML = next.map(s => `<div class="gig">
     <div class="n ${esc(s.dayClass)}" aria-hidden="true">${esc(s.day)}</div>
     <div style="display:grid;gap:8px"><p class="when">${esc(s.date)}, ${esc(s.time)}<span class="soon">${soon(s)}</span></p><${h} style="font-size:clamp(28px,3.2vw,42px)">${esc(s.venue)}</${h}><p>${esc(s.address)}</p>${s.note ? `<p style="font-weight:750">${esc(s.note)}</p>` : ''}</div>
     <a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div>`).join('') || '<p style="font-size:20px">New dates are on the way. <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow us on Facebook</a> to hear first.</p>';
+  box.innerHTML += laterList;
 });
 
 
 // One small month for every month that has an upcoming show.
-$('#months').innerHTML = [...new Set(next.map(s => s.start.slice(0, 7)))].sort().map(m => {
+$('#months').innerHTML = [...new Set([...next.map(s => s.start.slice(0, 7)), ...later.map(s => s.date.slice(0, 7))])].sort().map(m => {
   const [y, mo] = m.split('-').map(Number), lead = new Date(y, mo - 1, 1).getDay(), days = new Date(y, mo, 0).getDate();
   const cells = Array(lead).fill('<td></td>');
   for (let i = 1; i <= days; i++) {
     const on = next.filter(s => s.start.slice(0, 10) === `${m}-${String(i).padStart(2, '0')}`);
-    cells.push(on.length ? `<td><a href="#${esc(on[0].id)}" aria-label="${esc(on.map(s => `${s.date}: ${s.venue}, ${s.time}`).join('; '))}">${i}</a></td>` : `<td>${i}</td>`);
+    const lt = later.find(s => s.date === `${m}-${String(i).padStart(2, '0')}`);
+    cells.push(lt && !on.length ? `<td><a href="${esc(allDay(lt))}" target="_blank" rel="noopener" aria-label="${esc(lt.venue)}, save the date">${i}</a></td>` : on.length ? `<td><a href="#${esc(on[0].id)}" aria-label="${esc(on.map(s => `${s.date}: ${s.venue}, ${s.time}`).join('; '))}">${i}</a></td>` : `<td>${i}</td>`);
   }
   while (cells.length % 7) cells.push('<td></td>');
   const rows = []; while (cells.length) rows.push('<tr>' + cells.splice(0, 7).join('') + '</tr>');
   return `<table><caption>${new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</caption><thead><tr>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }).join('');
-$('#months').hidden = !next.length;
+$('#months').hidden = !next.length && !later.length;
 
 // ---------- questions ----------
 $('#faq-list').innerHTML = SITE.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.link ? ` <a href="${esc(f.link[1])}">${esc(f.link[0])}</a>` : ''}</p></details>`).join('');
@@ -76,10 +81,13 @@ $$('[data-copy]').forEach(b => b.onclick = async () => {
 const PLAY = '<path d="M5 2v20l16-10z"/>', PAUSE = '<path d="M4 2h6v20H4zM14 2h6v20h-6z"/>', icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 $$('[data-listen]').forEach(box => {
   box.innerHTML = `<div class="wrap"><h2>Hear the band</h2><ul>${SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}">${icon(PLAY)}<b>${esc(t.title)}${t.credit ? `<small>${esc(t.credit)}</small>` : ''}</b><span>${esc(t.length)}</span></button></li>`).join('')}</ul>
-    <h3>Watch on Facebook</h3><ul class="small">${SITE.clips.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.title)}</b><span>${esc(c.length)}</span></a></li>`).join('')}</ul><p>You don’t need an account. If a login box pops up, close it to watch.</p></div>`;
+    <h3>Watch the band</h3><div class="vids">${SITE.videos.map(v => `<figure><video controls playsinline preload="none" poster="${esc(v.poster)}" aria-label="${esc(v.title)}"><source src="${esc(v.src)}" type="video/mp4">Your browser can’t play this video. <a href="${esc(v.src)}">Open it here</a>.</video><figcaption><b>${esc(v.title)}</b>${esc(v.about)}</figcaption></figure>`).join('')}</div><p><a href="https://www.facebook.com/SidewaysSevenBand/videos/" target="_blank" rel="noopener">More videos on Facebook</a></p></div>`;
 });
 if (SITE.tracks.length) {
   const au = new Audio(), bar = $('#now'); let cur = -1; au.preload = 'none';
+  // one thing plays at a time
+  const vids = $$('.vids video'); vids.forEach(v => v.addEventListener('play', () => { au.pause(); vids.forEach(o => o !== v && o.pause()); }));
+  au.addEventListener('play', () => vids.forEach(v => v.pause()));
   const paint = () => {
     const on = !au.paused && !au.ended;
     $$('[data-track]').forEach(b => { const me = on && +b.dataset.track === cur; $('svg', b).innerHTML = me ? PAUSE : PLAY; b.setAttribute("aria-pressed", me); });

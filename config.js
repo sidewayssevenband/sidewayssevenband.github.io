@@ -44,6 +44,16 @@ const SITE = {
     }
   ],
 
+  // Booked dates still waiting on a time. When you have the time and address, move the show up into shows.
+  later: [
+    { date: '2027-02-13', venue: 'Wide Open Saloon', town: '' },
+    { date: '2027-05-01', venue: 'Wide Open Saloon', town: '' },
+    { date: '2027-06-05', venue: 'Bud’s Bar and Grill', town: '' },
+    { date: '2027-06-12', venue: 'The Hangout', town: 'Deckers' },
+    { date: '2027-07-10', venue: '105 West Brewing Company', town: '' },
+    { date: '2027-08-14', venue: 'Happy Canyon', town: '' }
+  ],
+
   // Merch. While buyUrl is empty the piece shows as a sample design and fans can say they want it.
   // To sell one for real, add its price and a checkout link (Square, Stripe, Shopify or Printful):
   //   price: '$25', buyUrl: 'https://...'
@@ -58,11 +68,11 @@ const SITE = {
     { id: 'stickers', name: 'Sticker pack', about: 'Three stickers for guitar cases, coolers and truck windows.', price: '', buyUrl: '' }
   ],
 
-  // Hear the band. The clips are the band's own public Facebook videos.
-  clips: [
-    { title: 'Live at Broken Bow', length: '1:14', url: 'https://www.facebook.com/SidewaysSevenBand/videos/1602615334577354/' },
-    { title: 'More from Broken Bow', length: '0:43', url: 'https://www.facebook.com/SidewaysSevenBand/videos/1601754278354163/' },
-    { title: 'Jim on the keys, Murphy Creek', length: '0:32', url: 'https://www.facebook.com/SidewaysSevenBand/videos/2510869436075627/' }
+  // Videos that play on the site itself, so nobody has to sign in to Facebook.
+  // Put the .mp4 and a still picture in the video folder.
+  videos: [
+    { title: 'White Horse', about: 'Wide Open Saloon, Sedalia. Originally by Chris Stapleton.', src: 'video/white-horse.mp4', poster: 'video/white-horse.webp' },
+    { title: 'With a Little Help From My Friends', about: 'Wide Open Saloon, Sedalia. Originally by The Beatles.', src: 'video/little-help.mp4', poster: 'video/little-help.webp' }
   ],
 // Recordings that play on the site. The first one is also the play button on the home page.
   // Only add recordings the band owns or has permission to use.
