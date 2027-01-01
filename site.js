@@ -258,11 +258,12 @@ function reveal(f, box, html) { f.hidden = true; box.innerHTML = html; box.hidde
 // Nothing has been sent at this point, and the page says so.
 function byEmail(f, box, subject, text, note) {
   reveal(f, box, `<h2>One step left: send it</h2><p>${esc(note)} Email it to <b style="overflow-wrap:anywhere">${esc(SITE.email)}</b>${SITE.emailAlso ? ` with a copy to <b style="overflow-wrap:anywhere">${esc(SITE.emailAlso)}</b>` : ''}.</p>
-    <div class="row"><a class="btn" data-a="mail">Open in my email</a><button class="btn line" type="button" data-a="copy">Copy the message</button><button class="btn line" type="button" data-a="edit">Edit</button></div>
+    <div class="row"><a class="btn" data-a="gmail" target="_blank" rel="noopener">Open in Gmail</a><a class="btn line" data-a="mail">Use another email app</a><button class="btn line" type="button" data-a="copy">Copy the message</button><button class="btn line" type="button" data-a="edit">Edit</button></div>
     <p role="status" style="font-weight:700" data-a="said" hidden></p><pre></pre>`);
   const at = n => $(`[data-a=${n}]`, box);
   $('pre', box).textContent = subject + '\n\n' + text;
   at('mail').href = `mailto:${SITE.email}?${SITE.emailAlso ? `cc=${SITE.emailAlso}&` : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+  at('gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${SITE.email}${SITE.emailAlso ? `&cc=${SITE.emailAlso}` : ''}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   at('edit').onclick = () => { box.hidden = true; f.hidden = false; $('input:not([type=hidden]):not([tabindex])', f).focus(); };
   at('copy').onclick = async () => {
     const c = at('said'); c.hidden = false;

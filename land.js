@@ -44,9 +44,10 @@ if (f) {
   fields.forEach(e => { e.setAttribute('aria-describedby', 'e-' + e.id); e.addEventListener('blur', () => e.value && check(e)); e.addEventListener('input', () => e.hasAttribute('aria-invalid') && check(e)); });
   const show = html => { f.hidden = true; out.innerHTML = html; out.hidden = false; out.focus({ preventScroll: true }); out.scrollIntoView({ block: 'center' }); };
   const hand = (subject, text, note) => {
-    show(`<h2>One step left: send it</h2><p>${esc(note)} Email it to <b style="overflow-wrap:anywhere">${esc(SITE.email)}</b>.</p><div class="row"><a class="btn" id="mail">Open in my email</a><button class="btn line" type="button" id="copy">Copy the message</button><button class="btn line" type="button" id="edit">Edit</button></div><p role="status" id="said" style="font-weight:700"></p><pre></pre>`);
+    show(`<h2>One step left: send it</h2><p>${esc(note)} Email it to <b style="overflow-wrap:anywhere">${esc(SITE.email)}</b>.</p><div class="row"><a class="btn" id="gmail" target="_blank" rel="noopener">Open in Gmail</a><a class="btn line" id="mail">Use another email app</a><button class="btn line" type="button" id="copy">Copy the message</button><button class="btn line" type="button" id="edit">Edit</button></div><p role="status" id="said" style="font-weight:700"></p><pre></pre>`);
     $('pre', out).textContent = subject + '\n\n' + text;
     $('#mail').href = `mailto:${SITE.email}?${SITE.emailAlso ? `cc=${SITE.emailAlso}&` : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+    $('#gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${SITE.email}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     $('#edit').onclick = () => { out.hidden = true; f.hidden = false; fields[0].focus(); };
     $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(`To: ${SITE.email}\nSubject: ${subject}\n\n${text}`); $('#said').textContent = 'Copied. Paste it into an email.'; } catch { getSelection().selectAllChildren($('pre', out)); $('#said').textContent = 'The message is selected. Press and hold to copy it.'; } };
   };
