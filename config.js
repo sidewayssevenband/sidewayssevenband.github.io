@@ -50,7 +50,8 @@ const SITE = {
     { date: '2027-05-01', venue: 'Wide Open Saloon', town: 'Sedalia' },
     { date: '2027-06-05', venue: 'Bud’s Bar and Grill', town: '' },
     { date: '2027-06-12', venue: 'The Hangout', town: 'Deckers' },
-    { date: '2027-07-10', venue: '105 West Brewing Company', town: '' }
+    { date: '2027-07-10', venue: '105 West Brewing Company', town: '' },
+    { date: '2027-08-14', venue: 'Happy Canyon', town: '', private: true }
   ],
 
   // Merch. While buyUrl is empty the piece shows as a sample design and fans can say they want it.

@@ -25,7 +25,7 @@ const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
 const later = SITE.later.filter(s => Date.now() < Date.parse(s.date + 'T23:59:00-07:00'));
 const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${a}/${b}`; };
-const laterList = !later.length ? '' : `<div class="later"><h3>Later in 2027</h3><ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span><a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a></li>`).join('')}</ul><p>Times are on the way.</p></div>`;
+const laterList = !later.length ? '' : `<div class="later"><h3>Later in 2027</h3><ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
 $$('[data-gigs]').forEach(box => {
   const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
   box.innerHTML = next.map(s => `<div class="gig">
@@ -43,7 +43,7 @@ $('#months').innerHTML = [...new Set([...next.map(s => s.start.slice(0, 7)), ...
   for (let i = 1; i <= days; i++) {
     const on = next.filter(s => s.start.slice(0, 10) === `${m}-${String(i).padStart(2, '0')}`);
     const lt = later.find(s => s.date === `${m}-${String(i).padStart(2, '0')}`);
-    cells.push(lt && !on.length ? `<td><a href="${esc(allDay(lt))}" target="_blank" rel="noopener" aria-label="${esc(lt.venue)}, save the date">${i}</a></td>` : on.length ? `<td><a href="#${esc(on[0].id)}" aria-label="${esc(on.map(s => `${s.date}: ${s.venue}, ${s.time}`).join('; '))}">${i}</a></td>` : `<td>${i}</td>`);
+    cells.push(lt && lt.private && !on.length ? `<td><a href="#shows" aria-label="${esc(lt.venue)}, private party">${i}</a></td>` : lt && !on.length ? `<td><a href="${esc(allDay(lt))}" target="_blank" rel="noopener" aria-label="${esc(lt.venue)}, save the date">${i}</a></td>` : on.length ? `<td><a href="#${esc(on[0].id)}" aria-label="${esc(on.map(s => `${s.date}: ${s.venue}, ${s.time}`).join('; '))}">${i}</a></td>` : `<td>${i}</td>`);
   }
   while (cells.length % 7) cells.push('<td></td>');
   const rows = []; while (cells.length) rows.push('<tr>' + cells.splice(0, 7).join('') + '</tr>');
