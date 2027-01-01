@@ -15,7 +15,7 @@ const SITE = {
 
   // Makes every form send by itself. Create a free form at formspree.io with the booking email,
   // then paste its address here, such as 'https://formspree.io/f/abcdwxyz'. Send a test before running ads.
-  formEndpoint: '',
+  formEndpoint: 'https://formspree.io/f/mvkrnpwd',
 
   // Measurement. Both stay off while empty. ga4 looks like 'G-XXXXXXXXXX', metaPixel is a long number.
   ga4: '',
