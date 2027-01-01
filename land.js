@@ -8,7 +8,9 @@ $$('[data-mail]').forEach(a => { a.href = 'mailto:' + SITE.email; a.innerHTML = 
 const PLAY = '<path d="M5 2v20l16-10z"/>', PAUSE = '<path d="M4 2h6v20H4zM14 2h6v20h-6z"/>', box = $('.clips');
 if (box) {
   box.innerHTML = SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${PLAY}</svg><span>${esc(t.title)}<small>${esc(t.credit)}</small></span><span>${esc(t.length)}</span></button></li>`).join('');
+  box.insertAdjacentHTML('afterend', `<h2 style="margin-top:56px">Watch the band</h2><div class="vids">${SITE.videos.map(v => `<figure><video controls playsinline preload="none" poster="../${esc(v.poster)}" aria-label="${esc(v.title)}"><source src="../${esc(v.src)}" type="video/mp4"></video><figcaption><b>${esc(v.title)}</b>${esc(v.about)}</figcaption></figure>`).join('')}</div>`);
   const au = new Audio(); let cur = -1; au.preload = 'none';
+  const vids = $$('.vids video'); vids.forEach(v => v.addEventListener('play', () => { au.pause(); vids.forEach(o => o !== v && o.pause()); })); au.addEventListener('play', () => vids.forEach(v => v.pause()));
   const paint = () => $$('button', box).forEach((b, i) => { const on = i === cur && !au.paused && !au.ended; b.setAttribute('aria-pressed', on); $('svg', b).innerHTML = on ? PAUSE : PLAY; });
   $$('button', box).forEach((b, i) => b.onclick = () => { if (i === cur && !au.paused) return au.pause(); if (i !== cur) { cur = i; au.src = '../' + SITE.tracks[i].src; } au.play().catch(() => {}); });
   for (const e of ['play', 'pause', 'ended']) au.addEventListener(e, paint);
