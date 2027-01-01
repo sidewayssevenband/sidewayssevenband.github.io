@@ -81,7 +81,7 @@ $$('[data-copy]').forEach(b => b.onclick = async () => {
 const PLAY = '<path d="M5 2v20l16-10z"/>', PAUSE = '<path d="M4 2h6v20H4zM14 2h6v20h-6z"/>', icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 $$('[data-listen]').forEach(box => {
   box.innerHTML = `<div class="wrap"><h2>Hear the band</h2><ul>${SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}">${icon(PLAY)}<b>${esc(t.title)}${t.credit ? `<small>${esc(t.credit)}</small>` : ''}</b><span>${esc(t.length)}</span></button></li>`).join('')}</ul>
-    <h3>Watch the band</h3><div class="vids">${SITE.videos.map(v => `<figure><video controls playsinline preload="none" poster="${esc(v.poster)}" aria-label="${esc(v.title)}"><source src="${esc(v.src)}" type="video/mp4">Your browser can’t play this video. <a href="${esc(v.src)}">Open it here</a>.</video><figcaption><b>${esc(v.title)}</b>${esc(v.about)}</figcaption></figure>`).join('')}</div><p><a href="https://www.facebook.com/SidewaysSevenBand/videos/" target="_blank" rel="noopener">More videos on Facebook</a></p></div>`;
+    <h3>Watch the band</h3><div class="vids">${SITE.videos.map(v => `<figure><video controls playsinline preload="none" poster="${esc(v.poster)}" aria-label="${esc(v.title)}"><source src="${esc(v.src)}" type="video/mp4">Your browser can’t play this video. <a href="${esc(v.src)}">Open it here</a>.</video><figcaption><b>${esc(v.title)}</b>${esc(v.about)}</figcaption></figure>`).join('')}</div><p><a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow the band on Facebook</a></p></div>`;
 });
 if (SITE.tracks.length) {
   const au = new Audio(), bar = $('#now'); let cur = -1; au.preload = 'none';
