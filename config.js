@@ -48,7 +48,7 @@ const SITE = {
   // To sell one for real, add its price and a checkout link (Square, Stripe, Shopify or Printful):
   //   price: '$25', buyUrl: 'https://...'
   merch: [
-    { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. Classic rock and country, spelled out.', tag: 'As worn on stage', price: '', buyUrl: '' },
+    { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. The one the band wears on stage.', tag: 'As worn on stage', price: '', buyUrl: '' },
     { id: 'tee-big-seven', name: 'Big Seven tee', about: 'Black tee. The band name builds a giant 7 in gold and red.', price: '', buyUrl: '' },
     { id: 'tee-ringer', name: 'Horseshoe ringer', about: 'Off-white 70s ringer with red trim and the classic S7 horseshoe.', price: '', buyUrl: '' },
     { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Black pullover with the classic S7 horseshoe on the chest.', price: '', buyUrl: '' },
@@ -67,9 +67,9 @@ const SITE = {
 // Recordings that play on the site. The first one is also the play button on the home page.
   // Only add recordings the band owns or has permission to use.
   tracks: [
-    { title: 'With a Little Help From My Friends', length: '0:34', src: 'audio/friday-night.mp3', credit: 'The Beatles cover, live at Wide Open Saloon' },
-    { title: 'White Horse', length: '0:28', src: 'audio/new-tune.mp3', credit: 'Chris Stapleton cover, live at Wide Open Saloon' },
-    { title: 'Making Me Look Good Again', length: '0:51', src: 'audio/house-gig.mp3', credit: 'Drake White cover, live at Wide Open Saloon. Recorded by Kohl Aldjo.' }
+    { title: 'White Horse', length: '0:28', src: 'audio/new-tune.mp3', credit: 'Live at Wide Open Saloon. Originally by Chris Stapleton.' },
+    { title: 'Making Me Look Good Again', length: '0:51', src: 'audio/house-gig.mp3', credit: 'Live at Wide Open Saloon. Originally by Drake White. Recorded by Kohl Aldjo.' },
+    { title: 'With a Little Help From My Friends', length: '0:34', src: 'audio/friday-night.mp3', credit: 'Live at Wide Open Saloon. Originally by The Beatles.' }
   ],
 
   // Shown on the Shows page. Tap to enlarge.
@@ -154,7 +154,7 @@ With a Little Help From My Friends|The Beatles`,
   // Questions on the home page. link is optional.
   faq: [
     { q: 'Where do you play?', a: 'Saloons, bars, barbecue joints and private events, mostly around Denver, Castle Rock and Sedalia, and up in Deckers.', link: ['See the calendar', '#shows'] },
-    { q: 'What kind of music is it?', a: 'Classic rock and country, from 70s favorites to current country hits.', link: ['See the song list', '#songs'] },
+    { q: 'What kind of music is it?', a: 'Country first, with plenty of rock. We play songs by artists like Chris Stapleton, Lainey Wilson, Dolly Parton and Tom Petty, and we play them our way.', link: ['See the songs', '#songs'] },
     { q: 'Do you play private parties?', a: 'Yes. We played six private events in 2026. Send the date, the place and roughly how many people are coming.', link: ['Book the band', '#booking'] },
     { q: 'How much does it cost to book the band?', a: 'It depends on the event. Send an inquiry with the details and we’ll talk price with you directly.', link: ['Send an inquiry', '#booking'] },
     { q: 'Do I need tickets for a show?', a: 'Wide Open Saloon lists its Stockyards shows as free live music. For any other show, check with the venue.' },
