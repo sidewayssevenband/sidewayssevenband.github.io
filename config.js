@@ -188,6 +188,10 @@ With a Little Help From My Friends|The Beatles`,
   pastNote: 'Plus six private events. In 2025 we also played 105 West Brewing Company, Evergreen Elks Club, Bud’s Bar and Grill, Pines Bar and Grill, and the St. Patrick’s Day Dance Party in downtown Castle Rock.',
   // Photos on the band page. wide: true makes one take half the row on a computer and a full row on a phone.
   gallery: [
+    { src: 'img/live-pergola.webp', alt: 'The whole band playing outdoors on a wooden stage with pine trees behind', wide: true },
+    { src: 'img/live-crowd.webp', alt: 'A full dance floor in front of the band at Wide Open Saloon', wide: true },
+    { src: 'img/live-patio.webp', alt: 'The band smiling for a photo on a covered patio stage', wide: true },
+    { src: 'img/live-stage2.webp', alt: 'The band lined up on stage under blue and green lights', wide: true },
     { src: 'img/live-barn.webp', alt: 'The full band playing in a barn under the Sideways Seven banner', wide: true },
     { src: 'img/live-blue.webp', alt: 'A guitarist in a cowboy hat under blue stage lights, keyboard player behind', wide: true },
     { src: 'img/live-selfie3.webp', alt: 'Two singers and a guitarist pulling faces for a selfie on stage' },
