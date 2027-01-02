@@ -75,6 +75,7 @@ const SITE = {
   // Videos that play on the site itself, so nobody has to sign in to Facebook.
   // Put the .mp4 and a still picture in the video folder.
   videos: [
+    { title: 'Under the lights', about: 'One walk past the whole band, mid-song. Filmed by Atom Creech.', src: 'video/under-the-lights.mp4', poster: 'video/under-the-lights.webp' },
     { title: 'White Horse', about: 'Wide Open Saloon, Sedalia. Originally by Chris Stapleton.', src: 'video/white-horse.mp4', poster: 'video/white-horse.webp' },
     { title: 'With a Little Help From My Friends', about: 'Wide Open Saloon, Sedalia. Originally by The Beatles.', src: 'video/little-help.mp4', poster: 'video/little-help.webp' }
   ],
@@ -190,6 +191,8 @@ With a Little Help From My Friends|The Beatles`,
   pastNote: 'Plus six private events. In 2025 we also played 105 West Brewing Company, Evergreen Elks Club, Bud’s Bar and Grill, Pines Bar and Grill, and the St. Patrick’s Day Dance Party in downtown Castle Rock.',
   // Photos on the band page. wide: true makes one take half the row on a computer and a full row on a phone.
   gallery: [
+    { src: 'img/live-four.webp', alt: 'Four of the band arm in arm in front of the Sideways Seven banner', wide: true },
+    { src: 'img/live-lodge.webp', alt: 'The band playing at night on the upstairs deck of a log lodge, lit in pink and blue', wide: true },
     { src: 'img/live-night.webp', alt: 'The band playing under string lights on a wooden stage, with the moon behind the clouds', wide: true },
     { src: 'img/live-curtain.webp', alt: 'All eight of the band arm in arm in front of a red velvet curtain', wide: true },
     { src: 'img/live-crowd.webp?v=2', alt: 'A full dance floor in front of the band at Wide Open Saloon', wide: true },
