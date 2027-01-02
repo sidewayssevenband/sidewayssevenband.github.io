@@ -192,15 +192,15 @@ With a Little Help From My Friends|The Beatles`,
   gallery: [
     { src: 'img/live-night.webp', alt: 'The band playing under string lights on a wooden stage, with the moon behind the clouds', wide: true },
     { src: 'img/live-curtain.webp', alt: 'All eight of the band arm in arm in front of a red velvet curtain', wide: true },
-    { src: 'img/live-pergola.webp', alt: 'The whole band playing outdoors on a wooden stage with pine trees behind', wide: true },
     { src: 'img/live-crowd.webp?v=2', alt: 'A full dance floor in front of the band at Wide Open Saloon', wide: true },
-    { src: 'img/live-patio.webp', alt: 'The band smiling for a photo on a covered patio stage', wide: true },
-    { src: 'img/live-stage2.webp', alt: 'The band lined up on stage under blue and green lights', wide: true },
-    { src: 'img/live-barn.webp', alt: 'The full band playing in a barn under the Sideways Seven banner', wide: true },
+    { src: 'img/live-farm.webp', alt: 'Two of the singers at the front of an outdoor stage, band banner behind them', wide: true },
     { src: 'img/live-blue.webp', alt: 'A guitarist in a cowboy hat under blue stage lights, keyboard player behind', wide: true },
+    { src: 'img/live-patio.webp', alt: 'The band smiling for a photo on a covered patio stage', wide: true },
+    { src: 'img/live-selfie4.webp', alt: 'Five of the band laughing for a selfie on a log cabin deck' },
+    { src: 'img/live-bass.webp', alt: 'The bass player smiling in an orange shirt with a five-string bass' },
+    { src: 'img/live-keys.webp', alt: 'The keyboard player in a turquoise shirt behind two Yamaha keyboards' },
+    { src: 'img/live-hat.webp', alt: 'A guitarist in a cream cowboy hat and checked shirt by the microphone' },
     { src: 'img/live-selfie3.webp', alt: 'Two singers and a guitarist pulling faces for a selfie on stage' },
-    { src: 'img/live-selfie2.webp', alt: 'The bass player in a big hat and a singer in a stars and stripes top' },
-    { src: 'img/live-guitar.webp', alt: 'A guitarist with a blue electric in front of the band banner' },
-    { src: 'img/live-tele.webp', alt: 'A guitarist in a red checked shirt with a sunburst electric' }
+    { src: 'img/live-guitar.webp', alt: 'A guitarist with a blue electric in front of the band banner' }
   ]
 };
