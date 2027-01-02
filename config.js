@@ -61,8 +61,8 @@ const SITE = {
     { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. The one the band wears on stage.', tag: 'As worn on stage', price: '', buyUrl: '' },
     { id: 'tee-big-seven', name: 'Big Seven tee', about: 'Black tee. The band name builds a giant 7 in gold and red.', price: '', buyUrl: '' },
     { id: 'tee-ringer', name: 'Horseshoe ringer', about: 'Off-white 70s ringer with red trim and the classic S7 horseshoe.', price: '', buyUrl: '' },
-    { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Black pullover with the classic S7 horseshoe on the chest.', price: '', buyUrl: '' },
-    { id: 'hat', name: 'Seven Nails trucker', about: 'Gold front, black mesh and a red horseshoe with its seven nail holes.', price: '', buyUrl: '' },
+    { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Heavy black pullover with the S7 horseshoe across the front.', price: '', buyUrl: '' },
+    { id: 'hat', name: 'Horseshoe trucker', about: 'Foam front trucker with black mesh, a black bill and the S7 horseshoe.', price: '', buyUrl: '' },
     { id: 'bandana', name: 'Saloon bandana', about: 'Red bandana ringed with horseshoes. For back pockets and dusty lots.', price: '', buyUrl: '' },
     { id: 'can-cooler', name: 'Can coolers', about: 'Turquoise and black, one of each.', price: '', buyUrl: '' },
     { id: 'stickers', name: 'Sticker pack', about: 'Three stickers for guitar cases, coolers and truck windows.', price: '', buyUrl: '' }
