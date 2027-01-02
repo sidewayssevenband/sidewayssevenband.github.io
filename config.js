@@ -89,7 +89,7 @@ const SITE = {
 
   // Shown on the Shows page. Tap to enlarge.
   posters: [
-    { src: 'img/poster-front-range.webp', alt: 'Poster: the band in front of the mountains under giant gold letters' },
+    { src: 'img/poster-both-shows.webp', alt: 'Poster: the whole band in front of a red velvet curtain, with both January shows' },
     { src: 'img/poster-gold.webp', alt: 'Gold poster: the words Sideways Seven form a giant 7 above the band' },
     { src: 'img/poster-blue-stage.webp', alt: 'Poster: a guitarist under blue stage lights framed by a giant gold 7' },
     { src: 'img/poster-two-ink.webp', alt: 'Turquoise poster with a tipped horseshoe' }
@@ -194,7 +194,7 @@ With a Little Help From My Friends|The Beatles`,
     { src: 'img/live-four.webp', alt: 'Four of the band arm in arm in front of the Sideways Seven banner', wide: true },
     { src: 'img/live-lodge.webp', alt: 'The band playing at night on the upstairs deck of a log lodge, lit in pink and blue', wide: true },
     { src: 'img/live-night.webp', alt: 'The band playing under string lights on a wooden stage, with the moon behind the clouds', wide: true },
-    { src: 'img/live-curtain.webp', alt: 'All eight of the band arm in arm in front of a red velvet curtain', wide: true },
+    { src: 'img/live-deck.webp', alt: 'The band playing on an outdoor wooden deck, two singers laughing in the middle', wide: true },
     { src: 'img/live-crowd.webp?v=2', alt: 'A full dance floor in front of the band at Wide Open Saloon', wide: true },
     { src: 'img/live-farm.webp', alt: 'Two of the singers at the front of an outdoor stage, band banner behind them', wide: true },
     { src: 'img/live-blue.webp', alt: 'A guitarist in a cowboy hat under blue stage lights, keyboard player behind', wide: true },
