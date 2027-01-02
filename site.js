@@ -31,7 +31,7 @@ $$('[data-gigs]').forEach(box => {
   box.innerHTML = next.map(s => `<div class="gig">
     <div class="n ${esc(s.dayClass)}" aria-hidden="true">${esc(s.day)}</div>
     <div style="display:grid;gap:8px"><p class="when">${esc(s.date)}, ${esc(s.time)}<span class="soon">${soon(s)}</span></p><${h} style="font-size:clamp(28px,3.2vw,42px)">${esc(s.venue)}</${h}><p>${esc(s.address)}</p>${s.note ? `<p style="font-weight:750">${esc(s.note)}</p>` : ''}</div>
-    <a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div>`).join('') || '<p style="font-size:20px">New dates are on the way. <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow us on Facebook</a> to hear first.</p>';
+    <div class="side">${s.logo ? `<img class="vl${s.logoPlate ? ' plate' : ''}" src="${esc(s.logo)}" alt="${esc(s.logoAlt)}" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}<a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div></div>`).join('') || '<p style="font-size:20px">New dates are on the way. <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow us on Facebook</a> to hear first.</p>';
   box.innerHTML += laterList;
 });
 
@@ -109,7 +109,7 @@ if (SITE.tracks.length) {
 // ---------- merch ----------
 const forSale = SITE.merch.some(m => m.buyUrl);
 $('#merch-note').textContent = forSale ? 'Buy online, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. Nothing is on sale here yet, so tell us what you’d buy.';
-$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=43" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=44" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
   <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${m.buyUrl ? esc(m.price) : esc(m.tag || 'Sample design')}</p>
   ${/^https:\/\//.test(m.buyUrl) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.buyUrl)}">Buy the ${esc(m.name)}</a>` : `<button class="btn line" type="button" data-want="${esc(m.id)}">I want this</button>`}</article>`).join('');
 const samples = SITE.merch.filter(m => !m.buyUrl);
@@ -313,7 +313,7 @@ want.addEventListener('submit', e => {
 });
 
 // ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
-$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=43" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=44" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
 const vp = () => $$('#v-picks input:checked');
 $('#v-picks').addEventListener('change', () => {
   const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });

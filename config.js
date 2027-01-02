@@ -31,6 +31,7 @@ const SITE = {
       date: 'Saturday, January 9', time: '4–8pm',
       venue: 'Broken Bow', address: '2201 Lawrence St, Denver, CO',
       start: '2027-01-09T16:00:00-07:00', end: '2027-01-09T20:00:00-07:00',
+      logo: 'img/logo-broken-bow.webp', logoAlt: 'Broken Bow', logoW: 888, logoH: 255,
       poster: 'img/poster-broken-bow.webp', posterAlt: 'Sideways Seven at Broken Bow, Saturday, January 9, 4 to 8pm'
     },
     {
@@ -40,6 +41,7 @@ const SITE = {
       note: 'Our Stock Show date',
       tickets: 'Free live music',
       start: '2027-01-10T15:00:00-07:00', end: '2027-01-10T19:00:00-07:00',
+      logo: 'img/logo-stock-show.webp', logoAlt: 'National Western Stock Show', logoW: 888, logoH: 340, logoPlate: true,
       poster: 'img/poster-stockyards.webp', posterAlt: 'Sideways Seven at Wide Open Saloon at the Stockyards, Sunday, January 10, 3 to 7pm, free live music'
     }
   ],
@@ -89,8 +91,6 @@ const SITE = {
     { src: 'img/poster-front-range.webp', alt: 'Poster: the band in front of the mountains under giant gold letters' },
     { src: 'img/poster-gold.webp', alt: 'Gold poster: the words Sideways Seven form a giant 7 above the band' },
     { src: 'img/poster-blue-stage.webp', alt: 'Poster: a guitarist under blue stage lights framed by a giant gold 7' },
-    { src: 'img/poster-velvet.webp', alt: 'Red velvet poster with the horseshoe logo' },
-    { src: 'img/poster-stage.webp', alt: 'Poster of the band on stage under the horseshoe logo' },
     { src: 'img/poster-two-ink.webp', alt: 'Turquoise poster with a tipped horseshoe' }
   ],
 
