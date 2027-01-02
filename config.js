@@ -66,7 +66,7 @@ const SITE = {
     { id: 'tee-turquoise', name: 'Turquoise ringer', about: 'The same 70s ringer with turquoise trim and a turquoise horseshoe.', price: '', buyUrl: '' },
     { id: 'tee-stripe', name: 'Striped 7 tee', about: 'Black tee. Turquoise, gold and red stripes turn the corner into a 7.', price: '', buyUrl: '' },
     { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Heavy black pullover with the S7 horseshoe across the front.', price: '', buyUrl: '' },
-    { id: 'hat', name: 'Trucker hats', about: 'The flaming S7 horseshoe on black, black and charcoal, gray and orange, or charcoal and orange.', price: '', buyUrl: '' },
+    { id: 'hat', name: 'Trucker hats', about: 'The flaming horseshoe on black or black and charcoal. The main logo on gray and orange or charcoal and orange.', price: '', buyUrl: '' },
     { id: 'bandana', name: 'Saloon bandana', about: 'Red cotton with the turquoise horseshoe in the middle and horseshoes all the way around.', price: '', buyUrl: '' },
     { id: 'can-cooler', name: 'Can coolers', about: 'A set of two: the round badge on turquoise and the striped 7 on black.', price: '', buyUrl: '' },
     { id: 'stickers', name: 'Sticker pack', about: 'Four stickers for guitar cases, coolers and truck windows.', price: '', buyUrl: '' }
