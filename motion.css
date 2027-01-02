@@ -1,18 +1,7 @@
 /* Movement for the whole site. Everything here switches off when a phone or computer asks for reduced motion. */
-@font-face{font-family:"Anybody Caps";src:url(fonts/anybody-caps.woff2) format("woff2");font-weight:900;font-stretch:50% 100%;font-display:swap}
 /* venue logos in the "Later" list */
 .later .vn{display:inline-flex;align-items:center;gap:14px}.later .vn img{flex:none;height:46px;width:auto}.later li{align-items:center}
 @media(max-width:600px){.later .vn{display:contents}.later .vn span{grid-column:1;grid-row:2}.later li b{grid-column:1!important;grid-row:1}.later .vn img{grid-column:2;grid-row:1;justify-self:end}.later li>a,.later li>em{grid-column:2;grid-row:2}}
-
-/* dusk scene: the photo travels sideways as you scroll, the words slide behind the roofline, the bulbs come up */
-.dusk{background:#0B0A0A;color:var(--gold);height:calc(185vh - 80px);height:calc(185svh - 80px)}
-.dusk .stay{--h:calc(100vh - 80px);--h:calc(100svh - 80px);position:sticky;top:80px;height:var(--h);overflow:hidden}
-.dusk .pan{position:absolute;left:0;bottom:0;width:max(106vw,calc(var(--h)*1.72));aspect-ratio:4/3;container-type:size;transform:translateY(6%)}
-.dusk img{position:absolute;inset:0;width:100%;height:100%}
-.dusk .roof{clip-path:polygon(0 45.3%,50% 44.9%,100% 43.9%,100% 100%,0 100%)}
-.dusk h2{position:absolute;left:0;top:30.6%;margin:0;white-space:nowrap;font:900 20cqh/.8 "Anybody Caps",Impact,sans-serif;font-stretch:88%;letter-spacing:-.01em;text-transform:uppercase}
-.dusk i{position:absolute;width:5.4%;aspect-ratio:1;margin:-2.7%;border-radius:50%;background:radial-gradient(closest-side,#fff3c4f2,#ffb640a6 22%,#ff8a1e40 52%,#ff8a1e00);mix-blend-mode:screen}
-@media(min-aspect-ratio:1/1){.dusk .pan{width:max(106vw,calc(var(--h)*1.9))}}
 
 /* live loop */
 .duo .loop{position:relative;display:grid;min-height:260px}.duo .loop video{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
@@ -56,7 +45,6 @@
  dialog[open]{animation:grow .28s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:dim .28s}@keyframes grow{from{transform:scale(.93);opacity:0}}@keyframes dim{from{opacity:0}}
  .peek,.posters button,.shots button{overflow:hidden}.peek img,.posters img,.shots img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
  @media(hover:hover){.peek img:hover,.posters button:hover img,.shots button:hover img{transform:scale(1.045)}}
- .dusk i{opacity:0;transform:scale(.2);transition:opacity .5s,transform .7s cubic-bezier(.2,1.6,.4,1)}.dusk i.lit{opacity:.85;transform:none}
 
  /* going between pages: old one leaves sideways, new one follows it in */
  header{view-transition-name:bar}
@@ -65,8 +53,4 @@
  @keyframes out{to{transform:translateX(-14%);opacity:0}}@keyframes in{from{transform:translateX(18%);opacity:0}}
  .goback::view-transition-old(root){animation-name:outb}.goback::view-transition-new(root){animation-name:inb}
  @keyframes outb{to{transform:translateX(14%);opacity:0}}@keyframes inb{from{transform:translateX(-18%);opacity:0}}
-}
-@media (prefers-reduced-motion:reduce){
- .dusk{height:auto}.dusk .stay{position:relative;top:0;height:min(var(--h),80vw + 260px)}.dusk h2{font-size:6.4vw;top:auto;bottom:55.2%}
- .dusk .pan{width:max(100vw,calc(var(--h)*1.1))}.dusk i{display:none}
 }
