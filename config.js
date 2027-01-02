@@ -61,6 +61,8 @@ const SITE = {
     { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. The one the band wears on stage.', tag: 'As worn on stage', price: '', buyUrl: '' },
     { id: 'tee-big-seven', name: 'Big Seven tee', about: 'Black tee. The band name builds a giant 7 in gold and red.', price: '', buyUrl: '' },
     { id: 'tee-ringer', name: 'Horseshoe ringer', about: 'Off-white 70s ringer with red trim and the classic S7 horseshoe.', price: '', buyUrl: '' },
+    { id: 'tee-turquoise', name: 'Turquoise ringer', about: 'The same 70s ringer with turquoise trim and a turquoise horseshoe.', price: '', buyUrl: '' },
+    { id: 'tee-stripe', name: 'Striped 7 tee', about: 'Black tee. Turquoise, gold and red stripes turn the corner into a 7.', price: '', buyUrl: '' },
     { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Heavy black pullover with the S7 horseshoe across the front.', price: '', buyUrl: '' },
     { id: 'hat', name: 'Trucker hats', about: 'The flaming S7 horseshoe on black, black and charcoal, gray and orange, or charcoal and orange.', price: '', buyUrl: '' },
     { id: 'bandana', name: 'Saloon bandana', about: 'Red bandana ringed with horseshoes. For back pockets and dusty lots.', price: '', buyUrl: '' },
