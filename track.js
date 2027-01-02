@@ -9,7 +9,7 @@ const S7 = (() => {
   if (ga) { window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', SITE.ga4); add('https://www.googletagmanager.com/gtag/js?id=' + SITE.ga4); }
   if (px) { const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); }; window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = []; add('https://connect.facebook.net/en_US/fbevents.js'); fbq('init', SITE.metaPixel); fbq('track', 'PageView'); }
   // Names used in Google Analytics, and the matching Meta event.
-  const meta = { generate_lead: 'Lead', email_opened: 'Contact', merch_pick: 'AddToWishlist' };
+  const meta = { generate_lead: 'Lead', email_opened: 'Contact', merch_pick: 'AddToWishlist', add_to_cart: 'AddToCart' };
   const track = (name, more = {}) => {
     if (ga) gtag('event', name, more);
     if (px) meta[name] ? fbq('track', meta[name], more) : fbq('trackCustom', name, more);

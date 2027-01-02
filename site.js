@@ -107,15 +107,48 @@ if (SITE.tracks.length) {
 } else $$('.hero-play').forEach(b => { b.hidden = true; });
 
 // ---------- merch ----------
-const forSale = SITE.merch.some(m => m.buyUrl);
-$('#merch-note').textContent = forSale ? 'Buy online, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. Nothing is on sale here yet, so tell us what you’d buy.';
-$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=53" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
-  <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${m.buyUrl ? esc(m.price) : esc(m.tag || 'Sample design')}</p>
-  ${/^https:\/\//.test(m.buyUrl) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.buyUrl)}">Buy the ${esc(m.name)}</a>` : `<button class="btn line" type="button" data-want="${esc(m.id)}">I want this</button>`}</article>`).join('');
-const samples = SITE.merch.filter(m => !m.buyUrl);
-$('#want-band').hidden = !samples.length;
-$('#picks').innerHTML = samples.map(m => `<label><input type="checkbox" id="pick-${esc(m.id)}" value="${esc(m.name)}">${esc(m.name)}</label>`).join('');
-$$('[data-want]').forEach(b => b.onclick = () => { const c = $('#pick-' + b.dataset.want); if (!$('#want').hidden) { if (!c.checked) c.click(); } $('#want-band').scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); });
+const money = n => '$' + (n % 1 ? n.toFixed(2) : n), live = m => m.price > 0 && /^https:\/\//.test(SITE.checkout || '');
+$('#merch-note').textContent = SITE.merch.some(live) ? 'Pick your size, add it to the cart and check out here, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. These are samples for now. Put the ones you’d wear in your cart and send us your picks, so we know what to make first.';
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=54" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+  <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${live(m) ? money(m.price) : esc(m.tag || 'Sample design')}</p>
+  ${m.options ? `<div class="f"><label for="opt-${esc(m.id)}">${esc(m.pick)}</label><select id="opt-${esc(m.id)}" aria-describedby="e-opt-${esc(m.id)}"><option value="">Choose one</option>${m.options.map(o => `<option>${esc(o)}</option>`).join('')}</select><div class="err" id="e-opt-${esc(m.id)}"></div></div>` : ''}
+  <button class="btn" type="button" data-add="${esc(m.id)}" aria-label="Add to cart: ${esc(m.name)}">Add to cart</button><a class="go-cart" href="#cart" hidden>View cart</a></article>`).join('');
+
+// ---------- cart: kept on this phone or computer until it is sent ----------
+const piece = id => SITE.merch.find(m => m.id === id);
+let bag = (() => { try { return JSON.parse(localStorage.getItem('s7cart') || '[]').filter(x => { const m = piece(x.id); return m && (m.options ? m.options.includes(x.opt) : !x.opt) && x.q >= 1 && x.q <= 10; }); } catch { return []; } })();
+const lineText = x => `${x.q} × ${piece(x.id).name}${x.opt ? ', ' + x.opt : ''}`;
+function paintBag(say) {
+  try { localStorage.setItem('s7cart', JSON.stringify(bag)); } catch {}
+  const n = bag.reduce((t, x) => t + x.q, 0), pay = bag.filter(x => live(piece(x.id))), ask = bag.filter(x => !live(piece(x.id))), top = $('.bagbtn');
+  top.hidden = !n; $('b', top).textContent = n; top.setAttribute('aria-label', `Cart, ${n} ${n === 1 ? 'item' : 'items'}`);
+  $('#bag-empty').hidden = !!n || !$('#m-outcome').hidden; $('#bag-full').hidden = !n; $('#want-band').hidden = !ask.length; $('#pay').hidden = !pay.length;
+  $('#total').textContent = money(pay.reduce((t, x) => t + x.q * piece(x.id).price, 0));
+  $('#bag').innerHTML = bag.map((x, i) => { const m = piece(x.id), full = esc(m.name + (x.opt ? ', ' + x.opt : '')); return `<li><img src="img/merch-${esc(m.id)}.webp?v=54" alt="" width="900" height="900"><div><b>${esc(m.name)}</b>${x.opt ? `<span>${esc(m.pick)}: ${esc(x.opt)}</span>` : ''}<span>${live(m) ? money(m.price) + ' each' : 'Sample design'}</span></div><div class="step"><button type="button" data-q="-1" data-i="${i}" aria-label="One less: ${full}">−</button><output>${x.q}</output><button type="button" data-q="1" data-i="${i}" aria-label="One more: ${full}"${x.q >= 10 ? ' disabled' : ''}>+</button></div><button type="button" class="drop" data-drop="${i}" aria-label="Remove ${full}">Remove</button></li>`; }).join('');
+  if (say) $('#bag-said').textContent = say;
+}
+$('#bag').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +(b.dataset.i ?? b.dataset.drop), x = bag[i], was = lineText(x);
+  if (b.dataset.drop !== undefined || x.q + +b.dataset.q < 1) { bag.splice(i, 1); paintBag('Removed ' + was); ($$('#bag .drop')[Math.min(i, bag.length - 1)] || $('#bag-empty a')).focus(); return; }
+  x.q += +b.dataset.q; paintBag(lineText(x)); const f = $(`#bag [data-i="${i}"][data-q="${b.dataset.q}"]`); (f.disabled ? $(`#bag [data-i="${i}"][data-q="-1"]`) : f).focus();
+});
+$$('[data-add]').forEach(b => b.onclick = () => {
+  const m = piece(b.dataset.add), sel = $('#opt-' + m.id), opt = sel ? sel.value : '', err = $('#e-opt-' + m.id);
+  if (sel) { err.textContent = opt ? '' : m.pick === 'Size' ? 'Pick a size first.' : 'Pick a style first.'; opt ? sel.removeAttribute('aria-invalid') : sel.setAttribute('aria-invalid', 'true'); if (!opt) return sel.focus(); }
+  const x = bag.find(y => y.id === m.id && y.opt === opt); x ? x.q = Math.min(10, x.q + 1) : bag.push({ id: m.id, opt, q: 1 });
+  $('#m-outcome').hidden = true; $('#want').hidden = false; paintBag(); S7.track('add_to_cart', { item: m.id });
+  b.textContent = 'Added'; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Add another'; }, 1400); b.nextElementSibling.hidden = false;
+});
+$$('#goods select').forEach(s => s.onchange = () => { if (s.value) { $('#e-' + s.id).textContent = ''; s.removeAttribute('aria-invalid'); } });
+$('#pay-go').onclick = async () => {
+  const b = $('#pay-go'); b.disabled = true; b.textContent = 'Opening checkout…'; $('#pay-err').textContent = '';
+  try {
+    const r = await fetch(SITE.checkout, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: bag.filter(x => live(piece(x.id))).map(x => ({ id: x.id, option: x.opt, quantity: x.q })) }) });
+    const { url } = await r.json(); if (!r.ok || !/^https:\/\//.test(url)) throw 0; location.href = url;
+  } catch { $('#pay-err').textContent = 'Checkout didn’t open, and you haven’t been charged. Try again in a minute, or email us.'; b.disabled = false; b.textContent = 'Check out'; }
+};
+addEventListener('pageshow', e => { if (e.persisted) { const b = $('#pay-go'); b.disabled = false; b.textContent = 'Check out'; } });
+addEventListener('hashchange', () => { if (location.hash !== '#cart') { $('#m-outcome').hidden = true; } });
 
 // ---------- posters and photos ----------
 const big = $('#big');
@@ -285,7 +318,7 @@ async function deliver({ f, box, b, label, subject, text, done }) {
   try {
     const r = direct ? await fetch(SITE.formEndpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('input[type=email]', f).value.trim(), _subject: subject, message: text, _gotcha: ($('[tabindex="-1"]', f) || {}).value || '' }) }) : await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
     if (!r.ok) throw new Error(r.status);
-    reveal(f, box, done); f.reset(); S7.track(f === form ? 'generate_lead' : 'merch_pick');
+    reveal(f, box, done); f.reset(); S7.track(f === form ? 'generate_lead' : 'merch_pick'); b.disabled = false; b.textContent = label; return true;
   } catch { byEmail(f, box, subject, text, 'The form couldn’t send this, so here it is, ready to go.'); }
   b.disabled = false; b.textContent = label;
 }
@@ -299,27 +332,24 @@ form.addEventListener('submit', e => {
     done: `<h2>Inquiry sent</h2><p>Thanks, ${esc($('#name').value.trim())}. We have your request for ${esc(when)} and will reply to ${esc($('#email').value.trim())}.</p><div class="row"><a class="btn" href="#shows">See the shows</a></div>` });
 });
 
-// ---------- merch interest form ----------
+// ---------- cart: send picks while the pieces are samples ----------
 const want = $('#want'), mb = $('#m-submit'), mLabel = sends ? 'Send my picks' : 'Prepare my picks'; mb.textContent = mLabel;
-const mRules = {
-  'm-items': () => $$('#picks input:checked').length ? '' : 'Pick at least one piece.',
-  'm-name': () => rules.name($('#m-name').value.trim()),
-  'm-email': () => rules.email($('#m-email').value.trim())
-};
+const mRules = { 'm-name': () => rules.name($('#m-name').value.trim()), 'm-email': () => rules.email($('#m-email').value.trim()) };
 const mCheck = id => { const m = mRules[id](), e = $('#' + id); $('#e-' + id).textContent = m; m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'); return !m; };
 want.addEventListener('input', () => Object.keys(mRules).forEach(id => { if ($('#e-' + id).textContent) mCheck(id); }));
-want.addEventListener('submit', e => {
+want.addEventListener('submit', async e => {
   e.preventDefault();
-  const bad = Object.keys(mRules).filter(id => !mCheck(id));
-  if (bad.length) { (bad[0] === 'm-items' ? $('#picks input') : $('#' + bad[0])).focus(); return; }
-  const items = $$('#picks input:checked').map(c => c.value).join(', '), size = $('#m-size').value; $('#m-items').value = items;
-  deliver({ f: want, box: $('#m-outcome'), b: mb, label: mLabel, subject: 'Merch request: ' + items,
-    text: `I'd buy: ${items}${size ? '\nShirt size: ' + size : ''}\nName: ${$('#m-name').value.trim()}\nEmail: ${$('#m-email').value.trim()}`,
-    done: '<h2>Picks sent</h2><p>Thanks. This isn’t an order and you haven’t been charged.</p>' });
+  const bad = Object.keys(mRules).filter(id => !mCheck(id)); if (bad.length) return $('#' + bad[0]).focus();
+  const ask = bag.filter(x => !live(piece(x.id))), list = ask.map(lineText); $('#m-items').value = list.join('; ');
+  const sent = await deliver({ f: want, box: $('#m-outcome'), b: mb, label: mLabel, subject: 'Merch picks: ' + list.join('; ').slice(0, 150),
+    text: `My picks:\n${list.join('\n')}\n\nName: ${$('#m-name').value.trim()}\nEmail: ${$('#m-email').value.trim()}`,
+    done: '<h2>Picks sent</h2><p>Thanks. This isn’t an order and you haven’t been charged. We’ll email you if your picks go on sale.</p><div class="row"><a class="btn" href="#merch">Back to the merch</a></div>' });
+  if (sent) { bag = bag.filter(x => !ask.includes(x)); paintBag(); $('#m-outcome').scrollIntoView({ block: 'center' }); }
 });
+paintBag();
 
 // ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
-$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=53" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=54" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
 const vp = () => $$('#v-picks input:checked');
 $('#v-picks').addEventListener('change', () => {
   const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });

@@ -56,20 +56,21 @@ const SITE = {
     { date: '2027-08-14', venue: 'Happy Canyon', town: '', private: true }
   ],
 
-  // Merch. While buyUrl is empty the piece shows as a sample design and fans can say they want it.
-  // To sell one for real, add its price and a checkout link (Square, Stripe, Shopify or Printful):
-  //   price: '$25', buyUrl: 'https://...'
+  // Merch. While price is 0 a piece is a sample: people can put it in the cart and send the band their picks, and nothing is charged.
+  // To sell for real: put the price in dollars (price: 28) and fill in checkout below. The cart then shows totals and a Check out button.
+  // checkout is the https address that takes the cart and answers with a secure payment page. Prices must also be set there.
+  checkout: '',
   merch: [
-    { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. The one the band wears on stage.', tag: 'As worn on stage', price: '', buyUrl: '' },
-    { id: 'tee-big-seven', name: 'Big Seven tee', about: 'Black tee. The band name builds a giant 7 in gold and red.', price: '', buyUrl: '' },
-    { id: 'tee-ringer', name: 'Horseshoe ringer', about: 'Off-white 70s ringer with red trim and the classic S7 horseshoe.', price: '', buyUrl: '' },
-    { id: 'tee-turquoise', name: 'Turquoise ringer', about: 'The same 70s ringer with turquoise trim and a turquoise horseshoe.', price: '', buyUrl: '' },
-    { id: 'tee-stripe', name: 'Striped 7 tee', about: 'Black tee. Turquoise, gold and red stripes turn the corner into a 7.', price: '', buyUrl: '' },
-    { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Heavy black pullover with the S7 horseshoe across the front.', price: '', buyUrl: '' },
-    { id: 'hat', name: 'Trucker hats', about: 'The flaming horseshoe on black or black and charcoal. The main logo on gray and orange or charcoal and orange.', price: '', buyUrl: '' },
-    { id: 'bandana', name: 'Saloon bandana', about: 'Red cotton with the turquoise horseshoe in the middle and horseshoes all the way around.', price: '', buyUrl: '' },
-    { id: 'can-cooler', name: 'Can coolers', about: 'A set of two: the round badge on turquoise and the striped 7 on black.', price: '', buyUrl: '' },
-    { id: 'stickers', name: 'Sticker pack', about: 'Four stickers for guitar cases, coolers and truck windows.', price: '', buyUrl: '' }
+    { id: 'tee-band', name: 'Classic band tee', about: 'Black tee with the flaming S7 horseshoe. The one the band wears on stage.', tag: 'As worn on stage', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'tee-big-seven', name: 'Big Seven tee', about: 'Black tee. The band name builds a giant 7 in gold and red.', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'tee-ringer', name: 'Horseshoe ringer', about: 'Off-white 70s ringer with red trim and the classic S7 horseshoe.', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'tee-turquoise', name: 'Turquoise ringer', about: 'The same 70s ringer with turquoise trim and a turquoise horseshoe.', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'tee-stripe', name: 'Striped 7 tee', about: 'Black tee. Turquoise, gold and red stripes turn the corner into a 7.', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'hoodie', name: 'Horseshoe hoodie', about: 'Heavy black pullover with the S7 horseshoe across the front.', pick: 'Size', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], price: 0 },
+    { id: 'hat', name: 'Trucker hats', about: 'The flaming horseshoe on black or black and charcoal. The main logo on gray and orange or charcoal and orange.', pick: 'Style', options: ['Flaming, black', 'Flaming, black and charcoal', 'Main logo, gray and orange', 'Main logo, charcoal and orange'], price: 0 },
+    { id: 'bandana', name: 'Saloon bandana', about: 'Red cotton with the turquoise horseshoe in the middle and horseshoes all the way around.', price: 0 },
+    { id: 'can-cooler', name: 'Can coolers', about: 'A set of two: the round badge on turquoise and the striped 7 on black.', price: 0 },
+    { id: 'stickers', name: 'Sticker pack', about: 'Four stickers for guitar cases, coolers and truck windows.', price: 0 }
   ],
 
   // Videos that play on the site itself, so nobody has to sign in to Facebook.
