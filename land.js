@@ -1,4 +1,4 @@
-// Shared by the pages that ads point to: party, venues and stockyards.
+// Shared by the pages that ads point to: party, venues, broken-bow and stockyards.
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -17,12 +17,13 @@ if (box) {
 }
 
 // the dated page follows config.js, and says so when the show is over
+$$('[data-until]').forEach(e => e.hidden = Date.now() > Date.parse(e.dataset.until));
 const at = document.body.dataset.show;
 if (at) {
   const s = SITE.shows.find(x => x.id === at), over = !s || Date.now() > Date.parse(s.end);
   $('#ahead').hidden = over; $('#over').hidden = !over;
   if (s && !over) {
-    $('#when').textContent = s.date; $('#time').textContent = s.time; $('#place').textContent = s.venue; $('#addr').textContent = s.address; $('#cost').textContent = s.tickets;
+    $('#when').textContent = s.date; $('#time').textContent = s.time; $('#place').textContent = s.venue; $('#addr').textContent = s.address; if ($('#cost') && s.tickets) $('#cost').textContent = s.tickets;
     $('#go').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.venue + ', ' + s.address);
     const z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
     $('#gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + '&dates=' + z(s.start) + '/' + z(s.end) + '&location=' + encodeURIComponent(s.address);
