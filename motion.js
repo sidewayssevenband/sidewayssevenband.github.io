@@ -2,14 +2,13 @@
 {
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), $$ = s => [...document.querySelectorAll(s)];
 
-// ---------- rows wipe in sideways the first time they come on screen ----------
+// ---------- show dates tip upright the first time they come on screen ----------
 if (!calm.matches && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('mo');
   const see = new IntersectionObserver(list => {
-    let n = 0;
-    list.forEach(e => { if (e.isIntersecting) { e.target.style.setProperty('--d', Math.min(n++, 6) * .07 + 's'); e.target.classList.add('in'); see.unobserve(e.target); } });
+    list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); see.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px' });
-  $$('.gig,.later li,.past li,.listen ul li,#kinds li').forEach(e => see.observe(e));
+  $$('.gig').forEach(e => see.observe(e));
 }
 
 // ---------- silent live loop: plays only while it is on screen, and always has a stop button ----------
