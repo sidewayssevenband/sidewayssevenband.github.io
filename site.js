@@ -24,8 +24,8 @@ const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 
 const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
 const later = SITE.later.filter(s => Date.now() < Date.parse(s.date + 'T23:59:00-07:00'));
-const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${a}/${b}`; };
-const laterList = !later.length ? '' : `<div class="later"${next.length ? '' : ' style="margin-top:0"'}>${next.length ? '<h3>Later in 2027</h3>' : ''}<ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span class="vn"><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.logo ? `<img src="${esc(s.logo)}" alt="" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
+const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${s.start ? s.start + '/' + s.end : a + '/' + b}`; };
+const laterList = !later.length ? '' : `<div class="later"${next.length ? '' : ' style="margin-top:0"'}>${next.length ? '<h3>Later in 2027</h3>' : ''}<ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span class="vn"><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}${s.time ? ', ' + esc(s.time) : ''}</span>${s.logo ? `<img src="${esc(s.logo)}" alt="" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>The rest of the times are on the way.</p></div>`;
 $$('[data-gigs]').forEach(box => {
   const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
   box.innerHTML = next.map(s => `<div class="gig">
@@ -109,7 +109,7 @@ if (SITE.tracks.length) {
 // ---------- merch ----------
 const money = n => '$' + (n % 1 ? n.toFixed(2) : n), live = m => m.price > 0 && /^https:\/\//.test(SITE.checkout || '');
 $('#merch-note').textContent = SITE.merch.some(live) ? 'Pick your size, add it to the cart and check out here, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. These are samples for now. Put the ones you’d wear in your cart and send us your picks, so we know what to make first.';
-$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=55" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=56" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
   <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${live(m) ? money(m.price) : esc(m.tag || 'Sample design')}</p>
   ${m.options ? `<div class="f"><label for="opt-${esc(m.id)}">${esc(m.pick)}</label><select id="opt-${esc(m.id)}" aria-describedby="e-opt-${esc(m.id)}"><option value="">Choose one</option>${m.options.map(o => `<option>${esc(o)}</option>`).join('')}</select><div class="err" id="e-opt-${esc(m.id)}"></div></div>` : ''}
   <button class="btn" type="button" data-add="${esc(m.id)}" aria-label="Add to cart: ${esc(m.name)}">Add to cart</button><a class="go-cart" href="#cart" hidden>View cart</a></article>`).join('');
@@ -124,7 +124,7 @@ function paintBag(say) {
   top.hidden = !n; $('b', top).textContent = n; top.setAttribute('aria-label', `Cart, ${n} ${n === 1 ? 'item' : 'items'}`);
   $('#bag-empty').hidden = !!n || !$('#m-outcome').hidden; $('#bag-full').hidden = !n; $('#want-band').hidden = !ask.length; $('#pay').hidden = !pay.length;
   $('#total').textContent = money(pay.reduce((t, x) => t + x.q * piece(x.id).price, 0));
-  $('#bag').innerHTML = bag.map((x, i) => { const m = piece(x.id), full = esc(m.name + (x.opt ? ', ' + x.opt : '')); return `<li><img src="img/merch-${esc(m.id)}.webp?v=55" alt="" width="900" height="900"><div><b>${esc(m.name)}</b>${x.opt ? `<span>${esc(m.pick)}: ${esc(x.opt)}</span>` : ''}<span>${live(m) ? money(m.price) + ' each' : 'Sample design'}</span></div><div class="step"><button type="button" data-q="-1" data-i="${i}" aria-label="One less: ${full}">−</button><output>${x.q}</output><button type="button" data-q="1" data-i="${i}" aria-label="One more: ${full}"${x.q >= 10 ? ' disabled' : ''}>+</button></div><button type="button" class="drop" data-drop="${i}" aria-label="Remove ${full}">Remove</button></li>`; }).join('');
+  $('#bag').innerHTML = bag.map((x, i) => { const m = piece(x.id), full = esc(m.name + (x.opt ? ', ' + x.opt : '')); return `<li><img src="img/merch-${esc(m.id)}.webp?v=56" alt="" width="900" height="900"><div><b>${esc(m.name)}</b>${x.opt ? `<span>${esc(m.pick)}: ${esc(x.opt)}</span>` : ''}<span>${live(m) ? money(m.price) + ' each' : 'Sample design'}</span></div><div class="step"><button type="button" data-q="-1" data-i="${i}" aria-label="One less: ${full}">−</button><output>${x.q}</output><button type="button" data-q="1" data-i="${i}" aria-label="One more: ${full}"${x.q >= 10 ? ' disabled' : ''}>+</button></div><button type="button" class="drop" data-drop="${i}" aria-label="Remove ${full}">Remove</button></li>`; }).join('');
   if (say) $('#bag-said').textContent = say;
 }
 $('#bag').addEventListener('click', e => {
@@ -349,7 +349,7 @@ want.addEventListener('submit', async e => {
 paintBag();
 
 // ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
-$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=55" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=56" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
 const vp = () => $$('#v-picks input:checked');
 $('#v-picks').addEventListener('change', () => {
   const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });

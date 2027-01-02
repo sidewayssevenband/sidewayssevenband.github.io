@@ -52,7 +52,7 @@ const SITE = {
     { date: '2027-05-01', venue: 'Wide Open Saloon', logo: 'img/logo-wide-open.webp', logoW: 420, logoH: 248, town: 'Sedalia' },
     { date: '2027-06-05', venue: 'Bud’s Bar and Grill', town: '' },
     { date: '2027-06-12', venue: 'The Hangout', logo: 'img/logo-hangout.webp', logoW: 240, logoH: 240, town: 'Deckers' },
-    { date: '2027-07-10', venue: '105 West Brewing Company', logo: 'img/logo-105-west.webp', logoW: 159, logoH: 240, town: 'Castle Rock' },
+    { date: '2027-07-10', time: '6:30–9:30pm', start: '20270711T003000Z', end: '20270711T033000Z', venue: '105 West Brewing Company', logo: 'img/logo-105-west.webp', logoW: 159, logoH: 240, town: 'Castle Rock' },
     { date: '2027-08-14', venue: 'Happy Canyon', town: '', private: true }
   ],
 
