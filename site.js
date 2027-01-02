@@ -25,13 +25,13 @@ const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
 const later = SITE.later.filter(s => Date.now() < Date.parse(s.date + 'T23:59:00-07:00'));
 const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${a}/${b}`; };
-const laterList = !later.length ? '' : `<div class="later"><h3>Later in 2027</h3><ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
+const laterList = !later.length ? '' : `<div class="later"${next.length ? '' : ' style="margin-top:0"'}>${next.length ? '<h3>Later in 2027</h3>' : ''}<ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
 $$('[data-gigs]').forEach(box => {
   const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
   box.innerHTML = next.map(s => `<div class="gig">
     <div class="n ${esc(s.dayClass)}" aria-hidden="true">${esc(s.day)}</div>
     <div style="display:grid;gap:8px"><p class="when">${esc(s.date)}, ${esc(s.time)}<span class="soon">${soon(s)}</span></p><${h} style="font-size:clamp(28px,3.2vw,42px)">${esc(s.venue)}</${h}><p>${esc(s.address)}</p>${s.note ? `<p style="font-weight:750">${esc(s.note)}</p>` : ''}</div>
-    <div class="side">${s.logo ? `<img class="vl${s.logoPlate ? ' plate' : ''}" src="${esc(s.logo)}" alt="${esc(s.logoAlt)}" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}<a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div></div>`).join('') || '<p style="font-size:20px">New dates are on the way. <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Follow us on Facebook</a> to hear first.</p>';
+    <div class="side">${s.logo ? `<img class="vl${s.logoPlate ? ' plate' : ''}" src="${esc(s.logo)}" alt="${esc(s.logoAlt)}" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}<a class="btn go" href="#${esc(s.id)}" aria-label="Show details for ${esc(s.venue)}">Show details</a></div></div>`).join('') || (later.length ? '' : '<p style="font-size:20px">New dates are on the way. Follow us on <a href="https://www.instagram.com/sidewaysseven.band/" target="_blank" rel="noopener">Instagram</a> or <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Facebook</a> to hear first.</p>');
   box.innerHTML += laterList;
 });
 
@@ -55,7 +55,7 @@ $('#months').hidden = !next.length && !later.length;
 $('#faq-list').innerHTML = SITE.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.link ? ` <a href="${esc(f.link[1])}">${esc(f.link[0])}</a>` : ''}</p></details>`).join('');
 
 $('#shows-title').textContent = ended.length ? 'Upcoming shows' : SITE.showsTitle;
-$('.next').innerHTML = next.slice(0, 2).map(s => `<li><a href="#${esc(s.id)}"><b>${esc(s.date)}</b>${esc(s.venue)}, ${esc(s.time)}</a></li>`).join('');
+$('.next').innerHTML = [...next.map(s => [s.id, s.date, `${s.venue}, ${s.time}`]), ...later.filter(s => !s.private).map(s => ['shows', new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }), s.venue + (s.town ? ', ' + s.town : '')])].slice(0, 2).map(([id, d, t]) => `<li><a href="#${esc(id)}"><b>${esc(d)}</b>${esc(t)}</a></li>`).join('');
 
 $('#show-pages').innerHTML = SITE.shows.map(s => {
   const o = next.find(x => x !== s && Math.abs(Date.parse(x.start) - Date.parse(s.start)) < 3 * 864e5);
@@ -109,7 +109,7 @@ if (SITE.tracks.length) {
 // ---------- merch ----------
 const forSale = SITE.merch.some(m => m.buyUrl);
 $('#merch-note').textContent = forSale ? 'Buy online, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. Nothing is on sale here yet, so tell us what you’d buy.';
-$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=46" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=47" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
   <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${m.buyUrl ? esc(m.price) : esc(m.tag || 'Sample design')}</p>
   ${/^https:\/\//.test(m.buyUrl) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.buyUrl)}">Buy the ${esc(m.name)}</a>` : `<button class="btn line" type="button" data-want="${esc(m.id)}">I want this</button>`}</article>`).join('');
 const samples = SITE.merch.filter(m => !m.buyUrl);
@@ -313,7 +313,7 @@ want.addEventListener('submit', e => {
 });
 
 // ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
-$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=46" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=47" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
 const vp = () => $$('#v-picks input:checked');
 $('#v-picks').addEventListener('change', () => {
   const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });
