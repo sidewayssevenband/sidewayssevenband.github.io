@@ -25,7 +25,7 @@ const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 const next = SITE.shows.filter(s => status(s) !== 'Past show'), ended = SITE.shows.filter(s => status(s) === 'Past show');
 const later = SITE.later.filter(s => Date.now() < Date.parse(s.date + 'T23:59:00-07:00'));
 const allDay = s => { const a = s.date.replace(/-/g, ''), b = new Date(Date.parse(s.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sideways Seven at ' + s.venue) + `&dates=${a}/${b}`; };
-const laterList = !later.length ? '' : `<div class="later"${next.length ? '' : ' style="margin-top:0"'}>${next.length ? '<h3>Later in 2027</h3>' : ''}<ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
+const laterList = !later.length ? '' : `<div class="later"${next.length ? '' : ' style="margin-top:0"'}>${next.length ? '<h3>Later in 2027</h3>' : ''}<ul>${later.map(s => `<li><b>${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</b><span class="vn"><span>${esc(s.venue)}${s.town ? ', ' + esc(s.town) : ''}</span>${s.logo ? `<img src="${esc(s.logo)}" alt="" width="${s.logoW}" height="${s.logoH}" loading="lazy">` : ''}</span>${s.private ? '<em>Private party</em>' : `<a target="_blank" rel="noopener" href="${esc(allDay(s))}" aria-label="Save ${esc(s.venue)} to Google Calendar">Save the date</a>`}</li>`).join('')}</ul><p>Times are on the way.</p></div>`;
 $$('[data-gigs]').forEach(box => {
   const h = box.closest('[data-view]').dataset.view === 'home' ? 'h3' : 'h2';
   box.innerHTML = next.map(s => `<div class="gig">
@@ -80,7 +80,7 @@ $$('[data-copy]').forEach(b => b.onclick = async () => {
 // ---------- hear the band ----------
 const PLAY = '<path d="M5 2v20l16-10z"/>', PAUSE = '<path d="M4 2h6v20H4zM14 2h6v20h-6z"/>', icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 $$('[data-listen]').forEach(box => {
-  box.innerHTML = `<div class="wrap"><h2>Hear the band</h2><ul>${SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}">${icon(PLAY)}<b>${esc(t.title)}${t.credit ? `<small>${esc(t.credit)}</small>` : ''}</b><span>${esc(t.length)}</span></button></li>`).join('')}</ul>
+  box.innerHTML = `<div class="wrap"><h2>Hear the band</h2><ul>${SITE.tracks.map((t, i) => `<li><button type="button" data-track="${i}">${icon(PLAY)}<b>${esc(t.title)}${t.credit ? `<small>${esc(t.credit)}</small>` : ''}</b><span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${esc(t.length)}</span></button></li>`).join('')}</ul>
     <h3>Watch the band</h3><div class="vids">${SITE.videos.map(v => `<figure><video controls playsinline preload="none" poster="${esc(v.poster)}" aria-label="${esc(v.title)}"><source src="${esc(v.src)}" type="video/mp4">Your browser can’t play this video. <a href="${esc(v.src)}">Open it here</a>.</video><figcaption><b>${esc(v.title)}</b>${esc(v.about)}</figcaption></figure>`).join('')}</div><p>Follow the band on <a href="https://www.instagram.com/sidewaysseven.band/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.facebook.com/SidewaysSevenBand" target="_blank" rel="noopener">Facebook</a></p></div>`;
 });
 if (SITE.tracks.length) {
@@ -109,7 +109,7 @@ if (SITE.tracks.length) {
 // ---------- merch ----------
 const forSale = SITE.merch.some(m => m.buyUrl);
 $('#merch-note').textContent = forSale ? 'Buy online, or grab something at the next show.' : 'The tee the band wears on stage, plus a first look at new designs. Nothing is on sale here yet, so tell us what you’d buy.';
-$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=47" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
+$('#goods').innerHTML = SITE.merch.map(m => `<article><img src="img/merch-${esc(m.id)}.webp?v=48" alt="${esc(m.name)}: ${esc(m.about)}" width="900" height="900" loading="lazy">
   <h2>${esc(m.name)}</h2><p>${esc(m.about)}</p><p class="tag">${m.buyUrl ? esc(m.price) : esc(m.tag || 'Sample design')}</p>
   ${/^https:\/\//.test(m.buyUrl) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.buyUrl)}">Buy the ${esc(m.name)}</a>` : `<button class="btn line" type="button" data-want="${esc(m.id)}">I want this</button>`}</article>`).join('');
 const samples = SITE.merch.filter(m => !m.buyUrl);
@@ -204,14 +204,21 @@ function show(first) {
   const id = location.hash.slice(1);
   if (id === 'main') { $('#main').focus(); return; }
   const v = views.find(x => x.dataset.view === id) || views[0];
+  const back = !first && !tapped; tapped = false;
+  const swap = () => {
   views.forEach(x => x.classList.toggle('on', x === v));
   document.title = v === views[0] ? homeTitle : v.dataset.title + ' | Sideways Seven';
   const cur = v.dataset.nav || v.dataset.view;
   $$('a', nav).forEach(a => a.getAttribute('href') === '#' + cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   closeMenu();
-  const back = !first && !tapped; tapped = false; at = null;
+  at = null;
   if (!first) { scrollTo(0, back && spots[v.dataset.view] || 0); const h = $('h1[tabindex]', v); h && h.focus({ preventScroll: true }); }
   at = v.dataset.view;
+  };
+  // the page slides sideways where the browser can do it
+  if (first || v.classList.contains('on') || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return swap();
+  document.documentElement.classList.toggle('goback', back);
+  const t = document.startViewTransition(swap); t.ready.catch(() => {}); t.finished.catch(() => {});
 }
 addEventListener('hashchange', () => show());
 menu.onclick = () => { const o = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', o); menu.textContent = o ? 'Close' : 'Menu'; };
@@ -313,7 +320,7 @@ want.addEventListener('submit', e => {
 });
 
 // ---------- band vote on samples (unlisted page: #samples, not in the menu) ----------
-$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=47" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
+$('#v-picks').innerHTML = SITE.merch.map(m => `<label><img src="img/merch-${esc(m.id)}.webp?v=48" alt="" width="900" height="900" loading="lazy"><span><input type="checkbox" value="${esc(m.name)}">${esc(m.name)}</span></label>`).join('');
 const vp = () => $$('#v-picks input:checked');
 $('#v-picks').addEventListener('change', () => {
   const n = vp().length; $$('#v-picks input').forEach(c => { c.disabled = n >= 3 && !c.checked; });

@@ -48,11 +48,11 @@ const SITE = {
 
   // Booked dates still waiting on a time. When you have the time and address, move the show up into shows.
   later: [
-    { date: '2027-02-13', venue: 'Wide Open Saloon', town: 'Sedalia' },
-    { date: '2027-05-01', venue: 'Wide Open Saloon', town: 'Sedalia' },
+    { date: '2027-02-13', venue: 'Wide Open Saloon', logo: 'img/logo-wide-open.webp', logoW: 420, logoH: 248, town: 'Sedalia' },
+    { date: '2027-05-01', venue: 'Wide Open Saloon', logo: 'img/logo-wide-open.webp', logoW: 420, logoH: 248, town: 'Sedalia' },
     { date: '2027-06-05', venue: 'Bud’s Bar and Grill', town: '' },
-    { date: '2027-06-12', venue: 'The Hangout', town: 'Deckers' },
-    { date: '2027-07-10', venue: '105 West Brewing Company', town: 'Castle Rock' },
+    { date: '2027-06-12', venue: 'The Hangout', logo: 'img/logo-hangout.webp', logoW: 240, logoH: 240, town: 'Deckers' },
+    { date: '2027-07-10', venue: '105 West Brewing Company', logo: 'img/logo-105-west.webp', logoW: 159, logoH: 240, town: 'Castle Rock' },
     { date: '2027-08-14', venue: 'Happy Canyon', town: '', private: true }
   ],
 
